@@ -65,3 +65,5 @@ full_result2 = compute_all(full_fuel1)
 assert full_result2 == 4822435
 
 print(f"Day 1, part 2 full result: {full_result2}")
+
+print("==========")
