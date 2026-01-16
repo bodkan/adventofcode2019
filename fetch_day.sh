@@ -36,8 +36,7 @@ vi ${example_path}
 echo "Example data saved in ${example_path}"
 
 if [ ! -f $script_path ]; then
-    #sed "s/DAY <- NA/DAY <- ${day_number}/" solution_template.py > $script_path
-    cp solution_template.py $script_path
+    sed "s/DAY = .../DAY = ${day_number}/" solution_template.py > $script_path
     echo "Solution script saved as ${script_path}"
 else
     echo "Script ${script_path} already present"
