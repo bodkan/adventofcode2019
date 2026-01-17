@@ -11,9 +11,9 @@ my solutions in Python).
 
 ### Solutions
 
-- [Day 1 puzzle](https://adventofcode.com/2019/day/1) - [my solution](R/solution_01.py)
-- [Day 2 puzzle](https://adventofcode.com/2019/day/2) - [my solution](R/solution_02.py)
-- [Day 3 puzzle](https://adventofcode.com/2019/day/3) - [my solution](R/solution_03.py)
-- [Day 4 puzzle](https://adventofcode.com/2019/day/4) - [my solution](R/solution_04.py)
+- [Day 1 puzzle](https://adventofcode.com/2019/day/1) - [my solution](solution_01.py)
+- [Day 2 puzzle](https://adventofcode.com/2019/day/2) - [my solution](solution_02.py)
+- [Day 3 puzzle](https://adventofcode.com/2019/day/3) - [my solution](solution_03.py)
+- [Day 4 puzzle](https://adventofcode.com/2019/day/4) - [my solution](solution_04.py)
 
 
