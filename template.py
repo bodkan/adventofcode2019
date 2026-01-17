@@ -1,5 +1,6 @@
 DAY = ...
 
+
 #==================================================
 # part 1
 #
@@ -15,6 +16,7 @@ full_result1 = ...
 #assert full_result1 == ...
 
 print(f"Day {DAY}, part 2 full result: {full_result1}")
+
 
 #==================================================
 # part 2
