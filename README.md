@@ -1,12 +1,13 @@
 # 🎄 Advent of Code 2019 🎄
 
-Unlike my two [previous (2021)](https://github.com/bodkan/adventofcode2021)
-[participations (2025)](https://github.com/bodkan/adventofcode2025) (which were
-a little hectic and rushed, given the real-time constraints), I'm working on
-the 2019 AoC edition much more casually, a few years down the line. For years
-I've been reading about the epic Intcode virtual machine puzzles featured in
-AoC 2019 and decided to give it a go (this time making it a bit easier for
-myself and implement solutions in Python).
+Unlike my two previous participations
+([2021](https://github.com/bodkan/adventofcode2021),
+[2025](https://github.com/bodkan/adventofcode2025)), I'm working on the 2019
+AoC edition much more casually, a few years down the line, instead of rushing
+through things "in real time". For years I've been reading about the epic
+Intcode virtual machine puzzles featured in AoC 2019 and decided to give it a
+go (this time making it a bit easier for myself and implement solutions in
+Python).
 
 ### Solutions
 
