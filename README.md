@@ -5,9 +5,9 @@ Unlike my two previous participations
 [2025](https://github.com/bodkan/adventofcode2025)), I'm working on the 2019
 AoC edition much more casually, a few years down the line, instead of rushing
 through things "in real time". For years I've been reading about the epic
-Intcode virtual machine puzzles featured in AoC 2019 and decided to give it a
-go (this time making it a bit easier for myself and implement solutions in
-Python).
+Intcode virtual machine puzzles featured in AoC 2019 and finally decided to
+give it a go (this time making it a bit easier for myself and implement
+my solutions in Python).
 
 ### Solutions
 
