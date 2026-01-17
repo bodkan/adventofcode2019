@@ -22,6 +22,9 @@ def read_wires(file):
 
 
 def compose_segments(wire):
+    """Parse directions and lengths for a single wire into a list of
+    Line tuples made of two Points
+    """
     segments = []
 
     start = Point(x=0, y=0) 
@@ -41,6 +44,9 @@ def compose_segments(wire):
 
 
 def sort_segments(segments):
+    """Split Segments of a single wire into two sets: horizontal
+    and vertical
+    """
     horiz, vert = [], []
 
     for start, end, dir in segments:
@@ -60,6 +66,9 @@ def sort_segments(segments):
 
 
 def find_cross(horiz, vert):
+    """Find all crossing points of two sets of segments, one horizontal
+    set and one vetical set
+    """
     crosses = []
 
     for h in horiz:
@@ -73,6 +82,7 @@ def find_cross(horiz, vert):
 
 
 def find_closest(file):
+    """Find the crossing point of two wires closest to the origin"""
     wire1, wire2 = read_wires(file)
 
     segments1 = compose_segments(wire1)
@@ -106,9 +116,7 @@ full_result1 = find_closest(util.make_path(DAY, "full"))
 
 assert full_result1 == 1084
 
-print(f"Day 1, part 1 result = {full_result1}")
-
-print("----------")
+print(f"Day 3, part 1 result = {full_result1}")
 
 
 #==================================================
@@ -116,6 +124,9 @@ print("----------")
 #
 
 def trace_steps(segments, crosses):
+    """Trace the steps through all segments of a given wire until it reaches
+    all of the given crossing points
+    """
     finished_steps = dict()
     buildup_steps = {c: [] for c in crosses}
     
@@ -145,20 +156,26 @@ def trace_steps(segments, crosses):
     return finished_steps
 
 def minimize_steps(file):
+    """Find the closest crossing point again, but now measured
+    by the distances needed to be travelled by both wires
+    """
     wire1, wire2 = read_wires(file)
 
+    # split each wire into individual segments and sort them
+    # based on their x (vertical segments) and y (horizontal segments) axes
     segments1 = compose_segments(wire1)
     segments2 = compose_segments(wire2)
-
     horiz1, vert1 = sort_segments(segments1)
     horiz2, vert2 = sort_segments(segments2)
 
+    # find all crossing points of both wires
     crosses = find_cross(horiz1, vert2) + find_cross(horiz2, vert1)
 
-    traces1 = trace_steps(segments1, crosses)
-    traces2 = trace_steps(segments2, crosses)
+    # count the steps needed by both wires to each of the crossing points
+    steps1 = trace_steps(segments1, crosses)
+    steps2 = trace_steps(segments2, crosses)
 
-    steps = [sum(traces1[cross]) + sum(traces2[cross]) for cross in crosses]
+    steps = [sum(steps1[cross]) + sum(steps2[cross]) for cross in crosses]
 
     return min(steps)
 
@@ -173,8 +190,8 @@ assert example_c == 410
 
 full_result2 = minimize_steps(util.make_path(DAY, "full"))
 
-#assert full_result2 == ...
+assert full_result2 == 9240
 
-print(f"Day 1, part 2 result = {full_result2}")
+print(f"Day 3, part 2 result = {full_result2}")
 
-print("==========")
+print("---")
