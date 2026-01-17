@@ -6,8 +6,8 @@ Unlike my two previous participations
 AoC edition much more casually, a few years down the line, instead of rushing
 through things "in real time". For years I've been reading about the epic
 Intcode virtual machine puzzles featured in AoC 2019 and finally decided to
-give it a go (this time making it a bit easier for myself and implement
-my solutions in Python).
+give it a go (this time making it a bit easier for myself and write everything
+in Python).
 
 ### Solutions
 
