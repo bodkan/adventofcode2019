@@ -8,10 +8,11 @@ DAY = 3
 
 
 Point = namedtuple("Point", "x y")
+Line = namedtuple("Line", "start end dir")
 
 
-def read_wires(path):
-    with open(path, "r") as f:
+def read_wires(file):
+    with open(file, "r") as f:
         text = f.readlines()
 
         wire1 = [(token[0], int(token[1:])) for token in text[0].strip().split(",")]
@@ -32,7 +33,7 @@ def compose_segments(wire):
             case "D": end = start.x,     start.y - n
 
         end = Point(*end)
-        segments.append((start, end))
+        segments.append(Line(start=start, end=end, dir=dir))
 
         start = end
 
@@ -42,13 +43,13 @@ def compose_segments(wire):
 def sort_segments(segments):
     horiz, vert = [], []
 
-    for start, end in segments:
+    for start, end, dir in segments:
         if start.x == end.x:
             s, e = (start, end) if start.y < end.y else (end, start)
-            vert.append((Point(*s), Point(*e)))
-        elif start[1] == end[1]:
+            vert.append(Line(start=Point(*s), end=Point(*e), dir=dir))
+        elif start.y == end.y:
             s, e = (start, end) if start.x < end.x else (end, start)
-            horiz.append((Point(*s), Point(*e)))
+            horiz.append(Line(start=Point(*s), end=Point(*e), dir=dir))
         else:
             raise ValueError("Only horizontal or vertical segments are valid")
 
@@ -71,11 +72,11 @@ def find_cross(horiz, vert):
     return crosses
 
 
-def find_solution(path):
-    wires = read_wires(path)
+def find_closest(file):
+    wire1, wire2 = read_wires(file)
 
-    segments1 = compose_segments(wires[0])
-    segments2 = compose_segments(wires[1])
+    segments1 = compose_segments(wire1)
+    segments2 = compose_segments(wire2)
 
     horiz1, vert1 = sort_segments(segments1)
     horiz2, vert2 = sort_segments(segments2)
@@ -92,37 +93,88 @@ def find_solution(path):
 # part 1
 #
 
-example_a = find_solution(util.make_path(DAY, "example", suffix="a"))
+example_a = find_closest(util.make_path(DAY, "example", suffix="a"))
 assert example_a == 6
 
-example_b = find_solution(util.make_path(DAY, "example", suffix="b"))
+example_b = find_closest(util.make_path(DAY, "example", suffix="b"))
 assert example_b == 159
 
-example_c = find_solution(util.make_path(DAY, "example", suffix="c"))
+example_c = find_closest(util.make_path(DAY, "example", suffix="c"))
 assert example_c == 135
 
-full_result1 = find_solution(util.make_path(DAY, "full"))
+full_result1 = find_closest(util.make_path(DAY, "full"))
 
-#assert full_result1 == ...
+assert full_result1 == 1084
 
-print(f"Day 1, part 2 full result: {full_result1}")
+print(f"Day 1, part 1 result = {full_result1}")
 
 print("----------")
+
 
 #==================================================
 # part 2
 #
 
-example_result2 = ...
+def trace_steps(segments, crosses):
+    finished_steps = dict()
+    buildup_steps = {c: [] for c in crosses}
+    
+    for start, end, dir in segments:
+        length = abs(start.x - end.x) + abs(start.y - end.y)
 
-assert example_result2 == ...
+        for cross in crosses:
+            if cross in finished_steps.keys():
+                continue
 
-print(f"Day 1, part 2 example result: {example_result2}")
+            match dir:
+                case "R" if cross.y == start.y and (start.x <= cross.x and cross.x <= end.x):
+                    finished_steps[cross] = buildup_steps[cross] + [length - abs(end.x - cross.x)]
+                    del buildup_steps[cross]
+                case "L" if cross.y == start.y and (end.x <= cross.x and cross.x <= start.x):
+                    finished_steps[cross] = buildup_steps[cross] + [length - abs(end.x - cross.x)]
+                    del buildup_steps[cross]
+                case "U" if cross.x == start.x and (start.y <= cross.y and cross.y <= end.y):
+                    finished_steps[cross] = buildup_steps[cross] + [length - abs(end.y - cross.y)]
+                    del buildup_steps[cross]
+                case "D" if cross.x == start.x and (end.y <= cross.y and cross.y <= start.y):
+                    finished_steps[cross] = buildup_steps[cross] + [length - abs(end.y - cross.y)]
+                    del buildup_steps[cross]
+                case _:
+                    buildup_steps[cross].append(length)
 
-full_result2 = ...
+    return finished_steps
 
-assert full_result2 == ...
+def minimize_steps(file):
+    wire1, wire2 = read_wires(file)
 
-print(f"Day 1, part 2 full result: {full_result2}")
+    segments1 = compose_segments(wire1)
+    segments2 = compose_segments(wire2)
+
+    horiz1, vert1 = sort_segments(segments1)
+    horiz2, vert2 = sort_segments(segments2)
+
+    crosses = find_cross(horiz1, vert2) + find_cross(horiz2, vert1)
+
+    traces1 = trace_steps(segments1, crosses)
+    traces2 = trace_steps(segments2, crosses)
+
+    steps = [sum(traces1[cross]) + sum(traces2[cross]) for cross in crosses]
+
+    return min(steps)
+
+example_a = minimize_steps(util.make_path(DAY, "example", suffix="a"))
+assert example_a == 30
+
+example_b = minimize_steps(util.make_path(DAY, "example", suffix="b"))
+assert example_b == 610
+
+example_c = minimize_steps(util.make_path(DAY, "example", suffix="c"))
+assert example_c == 410
+
+full_result2 = minimize_steps(util.make_path(DAY, "full"))
+
+#assert full_result2 == ...
+
+print(f"Day 1, part 2 result = {full_result2}")
 
 print("==========")
