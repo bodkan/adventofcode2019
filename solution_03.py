@@ -193,5 +193,3 @@ full_result2 = minimize_steps(util.make_path(DAY, "full"))
 assert full_result2 == 9240
 
 print(f"Day 3, part 2 result = {full_result2}")
-
-print("---")

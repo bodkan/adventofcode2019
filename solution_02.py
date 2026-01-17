@@ -41,9 +41,7 @@ result = execute_program(prog)[0]
 
 assert result == 3224742
 
-print(f"Day 2, part 1 full result: {result}")
-
-print("----------")
+print(f"Day 2, part 1 result = {result}")
 
 #==================================================
 # part 2
@@ -66,6 +64,4 @@ for noun in range(100):
 
 assert result == 7960
 
-print(f"Day 2, part 2 full result: {result}")
-
-print("==========")
+print(f"Day 2, part 2 result = {result}")
