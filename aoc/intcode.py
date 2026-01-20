@@ -28,7 +28,7 @@ ARITY = {
     OpCode.INP  : 1,
     OpCode.OUTP : 1,
     OpCode.JMPT : 2,
-    OpCode.JMPF : 1,
+    OpCode.JMPF : 2,
     OpCode.LT   : 3,
     OpCode.EQ   : 3,
     OpCode.HALT : 0
@@ -46,6 +46,7 @@ def parse_instruction(prog, index, debug):
     opcode = OpCode(current % 100)
     arity = ARITY[opcode]
 
+    if debug: print(f"pointer: {index}")
     if debug: print(f"{prog[index : (index + 1 + arity)]}")
 
     match opcode:
@@ -56,7 +57,7 @@ def parse_instruction(prog, index, debug):
         case OpCode.ADD | OpCode.MULT | OpCode.INP | OpCode.OUTP | OpCode.JMPT | OpCode.JMPF | OpCode.LT | OpCode.EQ:
             modes = current // 100
 
-            if debug: print(f"numerical modes flag: {modes}")
+            # if debug: print(f"numerical modes flag: {modes}")
 
             # assign modes to arguments with modes specified
             if modes:
@@ -64,17 +65,17 @@ def parse_instruction(prog, index, debug):
             else:
                 modes = []
 
-            if debug: print(f"list modes: {modes}")
+            # if debug: print(f"list modes: {modes}")
 
             # missing modes are automatically assumed to be in "address mode"
             if len(modes) < arity:
                 modes = [Mode.ADDRESS] * (arity - (len(modes))) + modes
 
-            if debug: print(f"modes after arity matching: {modes}")
+            # if debug: print(f"modes after arity matching: {modes}")
 
             modes = list(reversed(modes))
 
-            if debug: print(f"modes after reordering: {modes}")
+            # if debug: print(f"modes after reordering: {modes}")
 
             # get values of arguments (except for the final one) given the modes
             args = []
@@ -99,6 +100,8 @@ def get_arg(arg, prog):
 
 def run_program(prog, inp=[], debug=False):
     outputs = []
+
+    if debug: print(f"starting program: {prog}\n---")
 
     pointer = 0
     while True:
@@ -139,6 +142,7 @@ def run_program(prog, inp=[], debug=False):
                 case _:
                     raise ValueError(f"Invalid opcode {opcode}")
 
+        if debug: print(f"program after: {prog}")
         if debug: print("===")
 
-    return outputs
+    return outputs[-1]
