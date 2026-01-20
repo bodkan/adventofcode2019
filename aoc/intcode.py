@@ -64,8 +64,8 @@ def parse_instruction(program, pointer, debug):
     opcode = OpCode(current % 100)
     arity = ARITY[opcode]
 
-    if debug: print(f"pointer: {pointer}")
-    if debug: print(f"{program[pointer : (pointer + 1 + arity)]}")
+    if debug: print(f"program pointer: {pointer}")
+    if debug: print(f"current chunk: {program[pointer : (pointer + 1 + arity)]}")
 
     match opcode:
         case OpCode.HALT:
@@ -75,25 +75,16 @@ def parse_instruction(program, pointer, debug):
         case OpCode.ADD | OpCode.MULT | OpCode.INP | OpCode.OUTP | OpCode.JMPT | OpCode.JMPF | OpCode.LT | OpCode.EQ:
             modes = current // 100
 
-            # if debug: print(f"numerical modes flag: {modes}")
-
-            # assign modes to arguments with modes specified
             if modes:
                 modes = [Mode(m) for m in str(modes)]
             else:
                 modes = []
 
-            # if debug: print(f"list modes: {modes}")
-
             # missing modes are automatically assumed to be in "address mode"
             if len(modes) < arity:
                 modes = [Mode.ADDRESS] * (arity - (len(modes))) + modes
 
-            # if debug: print(f"modes after arity matching: {modes}")
-
             modes = list(reversed(modes))
-
-            # if debug: print(f"modes after reordering: {modes}")
 
             # get values of arguments (except for the final one) given the modes
             args = []
@@ -113,8 +104,6 @@ def run_program(program, input=None, debug=False):
     # because IntCode modifies itself during runtime, first make the copy
     # of the original program
     program = program[:]
-
-    # if debug: print(f"starting program: {program}\n---")
 
     output = None
     pointer = 0
@@ -156,7 +145,6 @@ def run_program(program, input=None, debug=False):
                 case _:
                     raise ValueError(f"Invalid opcode {opcode}")
 
-        # if debug: print(f"program after: {program}")
         if debug: print("===")
 
     return output
