@@ -1,8 +1,11 @@
 import math
+from collections import deque
+
 
 def read_masses(path):
     with open(path, "r") as f:
         return [int(line.strip()) for line in f.readlines()]
+
 
 def compute_fuel(masses):
     return [math.floor(m / 3) - 2 for m in masses]
@@ -29,7 +32,6 @@ print(f"Day 1, part 1 result = {full_result1}")
 # part 2
 #
 
-from collections import deque
 
 def compute_all(fuel):
     """Compute fuel needed for fuel needed for fuel needed for fuel..."""
