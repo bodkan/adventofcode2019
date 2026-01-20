@@ -1,6 +1,7 @@
 from collections import namedtuple
 from enum import Enum
 
+
 Arg = namedtuple("Arg", "mode value")
 
 
@@ -10,10 +11,14 @@ class Mode(Enum):
 
 
 class OpCode(Enum):
-    ADD = 1
+    ADD  = 1
     MULT = 2
-    INP = 3
+    INP  = 3
     OUTP = 4
+    JMPT = 5
+    JMPF = 6
+    LT   = 7
+    EQ   = 8
     HALT = 99
 
 
@@ -22,6 +27,10 @@ ARITY = {
     OpCode.MULT : 3,
     OpCode.INP  : 1,
     OpCode.OUTP : 1,
+    OpCode.JMPT : 2,
+    OpCode.JMPF : 1,
+    OpCode.LT   : 3,
+    OpCode.EQ   : 3,
     OpCode.HALT : 0
 }
 
@@ -31,39 +40,41 @@ def read_program(file):
         return [int(x) for x in f.readline().rstrip().split(",")]
 
 
-def parse_instruction(prog, index):
+def parse_instruction(prog, index, debug):
     current = prog[index]
 
     opcode = OpCode(current % 100)
     arity = ARITY[opcode]
 
-    print(f"{prog[index : (index + 1 + arity)]}")
+    if debug: print(f"{prog[index : (index + 1 + arity)]}")
 
     match opcode:
         case OpCode.HALT:
             args = []
             modes = []
 
-        case OpCode.ADD | OpCode.MULT | OpCode.INP | OpCode.OUTP:
+        case OpCode.ADD | OpCode.MULT | OpCode.INP | OpCode.OUTP | OpCode.JMPT | OpCode.JMPF | OpCode.LT | OpCode.EQ:
             modes = current // 100
-            print(f"numerical modes flag: {modes}")
-            # if current == 1001: breakpoint()
+
+            if debug: print(f"numerical modes flag: {modes}")
+
             # assign modes to arguments with modes specified
             if modes:
                 modes = [Mode(m) for m in str(modes)]
             else:
                 modes = []
-            print(f"list modes: {modes}")
+
+            if debug: print(f"list modes: {modes}")
 
             # missing modes are automatically assumed to be in "address mode"
             if len(modes) < arity:
                 modes = [Mode.ADDRESS] * (arity - (len(modes))) + modes
 
-            print(f"modes after arity matching: {modes}")
+            if debug: print(f"modes after arity matching: {modes}")
 
             modes = list(reversed(modes))
 
-            print(f"modes after reordering: {modes}")
+            if debug: print(f"modes after reordering: {modes}")
 
             # get values of arguments (except for the final one) given the modes
             args = []
@@ -73,7 +84,8 @@ def parse_instruction(prog, index):
         case _:
             raise ValueError(f"Invalid opcode {opcode}")
 
-    print(f"{opcode} ({opcode.value})\nargs: {args}")
+    if debug: print(f"{opcode} ({opcode.value})\nargs: {args}")
+
     return index + 1 + arity, opcode, args
 
 
@@ -85,34 +97,48 @@ def get_arg(arg, prog):
         return prog[value]
 
 
-def run_program(prog, inp=[]):
-    index = 0
+def run_program(prog, inp=[], debug=False):
+    outputs = []
+
+    pointer = 0
     while True:
-        index, opcode, args = parse_instruction(prog, index)
+        pointer, opcode, args = parse_instruction(prog, pointer, debug)
 
         if opcode == OpCode.HALT:
             break
         else:
             match opcode:
                 case OpCode.ADD:
-                    prog[args[2].value] = get_arg(args[0], prog) + get_arg(
-                        args[1], prog
-                    )
+                    prog[args[2].value] = get_arg(args[0], prog) + get_arg(args[1], prog)
 
                 case OpCode.MULT:
-                    prog[args[2].value] = get_arg(args[0], prog) * get_arg(
-                        args[1], prog
-                    )
+                    prog[args[2].value] = get_arg(args[0], prog) * get_arg(args[1], prog)
 
                 case OpCode.INP:
                     prog[args[0].value] = inp[0]
 
                 case OpCode.OUTP:
-                    print(f"=> {get_arg(args[0], prog)}")
+                    out = get_arg(args[0], prog)
+                    if (debug): print(f"=> {out}")
+                    outputs.append(out)
+
+                case OpCode.JMPT:
+                    if get_arg(args[0], prog) != 0:
+                        pointer = get_arg(args[1], prog)
+
+                case OpCode.JMPF:
+                    if get_arg(args[0], prog) == 0:
+                        pointer = get_arg(args[1], prog)
+
+                case OpCode.LT:
+                    prog[args[2].value] = int(get_arg(args[0], prog) < get_arg(args[1], prog))
+
+                case OpCode.EQ:
+                    prog[args[2].value] = int(get_arg(args[0], prog) == get_arg(args[1], prog))
 
                 case _:
                     raise ValueError(f"Invalid opcode {opcode}")
 
-        print("===")
+        if debug: print("===")
 
-    return prog
+    return outputs
