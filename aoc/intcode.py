@@ -40,14 +40,14 @@ def read_program(file):
         return [int(x) for x in f.readline().rstrip().split(",")]
 
 
-def parse_instruction(prog, index, debug):
-    current = prog[index]
+def parse_instruction(program, index, debug):
+    current = program[index]
 
     opcode = OpCode(current % 100)
     arity = ARITY[opcode]
 
     if debug: print(f"pointer: {index}")
-    if debug: print(f"{prog[index : (index + 1 + arity)]}")
+    if debug: print(f"{program[index : (index + 1 + arity)]}")
 
     match opcode:
         case OpCode.HALT:
@@ -80,7 +80,7 @@ def parse_instruction(prog, index, debug):
             # get values of arguments (except for the final one) given the modes
             args = []
             for i, mode in enumerate(modes):
-                args.append(Arg(mode, prog[index + i + 1]))
+                args.append(Arg(mode, program[index + i + 1]))
 
         case _:
             raise ValueError(f"Invalid opcode {opcode}")
@@ -90,59 +90,60 @@ def parse_instruction(prog, index, debug):
     return index + 1 + arity, opcode, args
 
 
-def get_arg(arg, prog):
+def get_arg(arg, program):
     mode, value = arg
     if mode == Mode.VALUE:
         return value
     else:
-        return prog[value]
+        return program[value]
 
 
-def run_program(prog, inp=[], debug=False):
-    outputs = []
+def run_program(program, input=None, debug=False):
+    program = program[:]
 
-    if debug: print(f"starting program: {prog}\n---")
+    output = None
+
+    # if debug: print(f"starting program: {program}\n---")
 
     pointer = 0
     while True:
-        pointer, opcode, args = parse_instruction(prog, pointer, debug)
+        pointer, opcode, args = parse_instruction(program, pointer, debug)
 
         if opcode == OpCode.HALT:
             break
         else:
             match opcode:
                 case OpCode.ADD:
-                    prog[args[2].value] = get_arg(args[0], prog) + get_arg(args[1], prog)
+                    program[args[2].value] = get_arg(args[0], program) + get_arg(args[1], program)
 
                 case OpCode.MULT:
-                    prog[args[2].value] = get_arg(args[0], prog) * get_arg(args[1], prog)
+                    program[args[2].value] = get_arg(args[0], program) * get_arg(args[1], program)
 
                 case OpCode.INP:
-                    prog[args[0].value] = inp[0]
+                    program[args[0].value] = input
 
                 case OpCode.OUTP:
-                    out = get_arg(args[0], prog)
-                    if (debug): print(f"=> {out}")
-                    outputs.append(out)
+                    output = get_arg(args[0], program)
+                    if (debug): print(f"=> {output}")
 
                 case OpCode.JMPT:
-                    if get_arg(args[0], prog) != 0:
-                        pointer = get_arg(args[1], prog)
+                    if get_arg(args[0], program) != 0:
+                        pointer = get_arg(args[1], program)
 
                 case OpCode.JMPF:
-                    if get_arg(args[0], prog) == 0:
-                        pointer = get_arg(args[1], prog)
+                    if get_arg(args[0], program) == 0:
+                        pointer = get_arg(args[1], program)
 
                 case OpCode.LT:
-                    prog[args[2].value] = int(get_arg(args[0], prog) < get_arg(args[1], prog))
+                    program[args[2].value] = int(get_arg(args[0], program) < get_arg(args[1], program))
 
                 case OpCode.EQ:
-                    prog[args[2].value] = int(get_arg(args[0], prog) == get_arg(args[1], prog))
+                    program[args[2].value] = int(get_arg(args[0], program) == get_arg(args[1], program))
 
                 case _:
                     raise ValueError(f"Invalid opcode {opcode}")
 
-        if debug: print(f"program after: {prog}")
+        # if debug: print(f"program after: {program}")
         if debug: print("===")
 
-    return outputs[-1]
+    return output
