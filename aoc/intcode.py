@@ -1,4 +1,5 @@
 from collections import namedtuple
+from dataclasses import dataclass
 from enum import Enum
 
 
@@ -8,8 +9,18 @@ class Mode(Enum):
     VALUE = "1"
 
 
-# a "type" indicating the mode and value of a single argument
-Argument = namedtuple("Argument", "mode value")
+@dataclass
+class Argument:
+    """A "type" indicating the mode and value of a single argument"""
+    mode: Mode
+    value: int
+
+    def get(self, program=None):
+        """Extract the value of the given argument from the IntCode program"""
+        if self.mode == Mode.VALUE:
+            return self.value
+        elif self.mode == Mode.ADDRESS and program:
+            return program[self.value]
 
 
 class OpCode(Enum):
@@ -98,17 +109,6 @@ def parse_instruction(program, pointer, debug):
     return pointer + 1 + arity, opcode, args
 
 
-def get_value(arg, program):
-    """Extract the value of the given argument from the IntCode program,
-    depending on its mode (either from its address, or its immediate value
-    """
-    mode, value = arg
-    if mode == Mode.VALUE:
-        return value
-    else:
-        return program[value]
-
-
 def run_program(program, input=None, debug=False):
     """Run the given IntCode program"""
     # because IntCode modifies itself during runtime, first make the copy
@@ -128,31 +128,31 @@ def run_program(program, input=None, debug=False):
         else:
             match opcode:
                 case OpCode.ADD:
-                    program[args[2].value] = get_value(args[0], program) + get_value(args[1], program)
+                    program[args[2].value] = args[0].get(program) + args[1].get(program)
 
                 case OpCode.MULT:
-                    program[args[2].value] = get_value(args[0], program) * get_value(args[1], program)
+                    program[args[2].value] = args[0].get(program) * args[1].get(program)
 
                 case OpCode.INP:
                     program[args[0].value] = input
 
                 case OpCode.OUTP:
-                    output = get_value(args[0], program)
+                    output = args[0].get(program)
                     if (debug): print(f"=> {output}")
 
                 case OpCode.JMPT:
-                    if get_value(args[0], program) != 0:
-                        pointer = get_value(args[1], program)
+                    if args[0].get(program) != 0:
+                        pointer = args[1].get(program)
 
                 case OpCode.JMPF:
-                    if get_value(args[0], program) == 0:
-                        pointer = get_value(args[1], program)
+                    if args[0].get(program) == 0:
+                        pointer = args[1].get(program)
 
                 case OpCode.LT:
-                    program[args[2].value] = int(get_value(args[0], program) < get_value(args[1], program))
+                    program[args[2].value] = int(args[0].get(program) < args[1].get(program))
 
                 case OpCode.EQ:
-                    program[args[2].value] = int(get_value(args[0], program) == get_value(args[1], program))
+                    program[args[2].value] = int(args[0].get(program) == args[1].get(program))
 
                 case _:
                     raise ValueError(f"Invalid opcode {opcode}")
