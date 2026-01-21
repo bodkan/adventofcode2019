@@ -14,13 +14,6 @@ class Argument:
     mode: Mode
     value: int
 
-    def get(self, program=None):
-        """Extract the value of the given argument from the IntCode program"""
-        if self.mode == Mode.VALUE:
-            return self.value
-        elif self.mode == Mode.ADDRESS and program:
-            return program[self.value]
-
 
 class OpCode(Enum):
     """Mapping of numerical opcodes of instructions to readable names"""
@@ -49,8 +42,8 @@ ARITY = {
 }
 
 
-# Read an IntCode program as a plain list of integer values
 def read_program(file):
+    """ Read an IntCode program as a plain list of integer values"""
     with open(file, "r") as f:
         return [int(x) for x in f.readline().rstrip().split(",")]
 
@@ -99,11 +92,20 @@ def parse_instruction(program, pointer, debug):
     return pointer + 1 + arity, opcode, args
 
 
+def get(arg, program=None):
+    """Extract the value of the given argument from the IntCode program"""
+    if arg.mode == Mode.VALUE or not program:
+        return arg.value
+    else:
+        return program[arg.value]
+
+
 def run_program(program, input=None, debug=False):
     """Run the given IntCode program"""
     # because IntCode modifies itself during runtime, first make the copy
-    # of the original program
+    # of the original program in the local scope
     program = program[:]
+    if debug: print(f"program: {program}")
 
     output = None
     pointer = 0
@@ -116,35 +118,36 @@ def run_program(program, input=None, debug=False):
         else:
             match opcode:
                 case OpCode.ADD:
-                    program[args[2].value] = args[0].get(program) + args[1].get(program)
+                    program[args[2].value] = get(args[0], program) + get(args[1], program)
 
                 case OpCode.MULT:
-                    program[args[2].value] = args[0].get(program) * args[1].get(program)
+                    program[args[2].value] = get(args[0], program) * get(args[1], program)
 
                 case OpCode.INP:
                     program[args[0].value] = input
 
                 case OpCode.OUTP:
-                    output = args[0].get(program)
+                    output = get(args[0], program)
                     if (debug): print(f"=> {output}")
 
                 case OpCode.JMPT:
-                    if args[0].get(program) != 0:
-                        pointer = args[1].get(program)
+                    if get(args[0], program) != 0:
+                        pointer = get(args[1], program)
 
                 case OpCode.JMPF:
-                    if args[0].get(program) == 0:
-                        pointer = args[1].get(program)
+                    if get(args[0], program) == 0:
+                        pointer = get(args[1], program)
 
                 case OpCode.LT:
-                    program[args[2].value] = int(args[0].get(program) < args[1].get(program))
+                    program[args[2].value] = int(get(args[0], program) < get(args[1], program))
 
                 case OpCode.EQ:
-                    program[args[2].value] = int(args[0].get(program) == args[1].get(program))
+                    program[args[2].value] = int(get(args[0], program) == get(args[1], program))
 
                 case _:
                     raise ValueError(f"Invalid opcode {opcode}")
 
+        if debug: print(f"program: {program}")
         if debug: print("===")
 
     return output
