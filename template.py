@@ -1,3 +1,6 @@
+from aoc import util
+
+
 DAY = ...
 
 
