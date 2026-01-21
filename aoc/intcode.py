@@ -92,7 +92,7 @@ def parse_instruction(program, pointer, debug):
     return pointer + 1 + arity, opcode, args
 
 
-def get(arg, program=None):
+def get(arg, program):
     """Extract the value of the given argument from the IntCode program"""
     if arg.mode == Mode.VALUE or not program:
         return arg.value
