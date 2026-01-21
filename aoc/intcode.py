@@ -48,106 +48,104 @@ def read_program(file):
         return [int(x) for x in f.readline().rstrip().split(",")]
 
 
-def parse_instruction(program, pointer, debug):
+def parse_instruction(prg, pointer, debug):
     """Parse out the next instruction in the IntCode program, starting from
     the given pointer. Return tuple of (next_pointer, OpCode, Arguments).
     """
-    current = program[pointer]
+    current = prg[pointer]
 
     opcode = OpCode(current % 100)
     arity = ARITY[opcode]
 
     if debug: print(f"program pointer: {pointer}")
-    if debug: print(f"current chunk: {program[pointer : (pointer + 1 + arity)]}")
+    if debug: print(f"current chunk: {prg[pointer : (pointer + 1 + arity)]}")
 
-    match opcode:
-        case OpCode.HALT:
-            args = []
+    if opcode == OpCode.HALT:
+        args = []
+        modes = []
+    else:
+        modes = current // 100
+
+        if modes:
+            modes = [Mode(m) for m in str(modes)]
+        else:
             modes = []
 
-        case OpCode.ADD | OpCode.MULT | OpCode.INP | OpCode.OUTP | OpCode.JMPT | OpCode.JMPF | OpCode.LT | OpCode.EQ:
-            modes = current // 100
+        # missing modes are automatically assumed to be in ADDRESS mode
+        if len(modes) < arity:
+            modes = [Mode.ADDRESS] * (arity - (len(modes))) + modes
 
-            if modes:
-                modes = [Mode(m) for m in str(modes)]
-            else:
-                modes = []
+        # opcodes for 'assignment' instructions will have the mode of the
+        # final argument as VALUE regardless (so that the assignment operation
+        # works with the generic get() function)
+        if opcode in (OpCode.ADD, OpCode.MULT, OpCode.INP, OpCode.LT, OpCode.EQ):
+            modes[0] = Mode.VALUE
 
-            # missing modes are automatically assumed to be in "address mode"
-            if len(modes) < arity:
-                modes = [Mode.ADDRESS] * (arity - (len(modes))) + modes
-
-            modes = list(reversed(modes))
-
-            # get values of arguments (except for the final one) given the modes
-            args = []
-            for i, mode in enumerate(modes):
-                args.append(Argument(mode, program[pointer + i + 1]))
-
-        case _:
-            raise ValueError(f"Invalid opcode {opcode}")
+        # get values of arguments given their modes
+        args = []
+        for i, mode in enumerate(reversed(modes)):
+            args.append(Argument(mode, prg[pointer + i + 1]))
 
     if debug: print(f"{opcode} ({opcode.value})\nargs: {args}")
 
     return pointer + 1 + arity, opcode, args
 
 
-def get(arg, program):
+def get(arg, prg):
     """Extract the value of the given argument from the IntCode program"""
-    if arg.mode == Mode.VALUE or not program:
+    if arg.mode == Mode.VALUE:
         return arg.value
     else:
-        return program[arg.value]
+        return prg[arg.value]
 
 
 def run_program(program, input=None, debug=False):
     """Run the given IntCode program"""
     # because IntCode modifies itself during runtime, first make the copy
     # of the original program in the local scope
-    program = program[:]
-    if debug: print(f"program: {program}")
+    prg = program[:]
+    if debug: print(f"program: {prg}")
 
     output = None
     pointer = 0
 
     while True:
-        pointer, opcode, args = parse_instruction(program, pointer, debug)
+        pointer, opcode, args = parse_instruction(prg, pointer, debug)
 
         if opcode == OpCode.HALT:
             break
         else:
             match opcode:
                 case OpCode.ADD:
-                    program[args[2].value] = get(args[0], program) + get(args[1], program)
+                    prg[get(args[2], prg)] = get(args[0], prg) + get(args[1], prg)
 
                 case OpCode.MULT:
-                    program[args[2].value] = get(args[0], program) * get(args[1], program)
+                    prg[get(args[2], prg)] = get(args[0], prg) * get(args[1], prg)
 
                 case OpCode.INP:
-                    program[args[0].value] = input
+                    prg[get(args[0], prg)] = input
 
                 case OpCode.OUTP:
-                    output = get(args[0], program)
+                    output = get(args[0], prg)
                     if (debug): print(f"=> {output}")
 
                 case OpCode.JMPT:
-                    if get(args[0], program) != 0:
-                        pointer = get(args[1], program)
+                    if get(args[0], prg) != 0:
+                        pointer = get(args[1], prg)
 
                 case OpCode.JMPF:
-                    if get(args[0], program) == 0:
-                        pointer = get(args[1], program)
+                    if get(args[0], prg) == 0:
+                        pointer = get(args[1], prg)
 
                 case OpCode.LT:
-                    program[args[2].value] = int(get(args[0], program) < get(args[1], program))
+                    prg[get(args[2], prg)] = int(get(args[0], prg) < get(args[1], prg))
 
                 case OpCode.EQ:
-                    program[args[2].value] = int(get(args[0], program) == get(args[1], program))
+                    prg[get(args[2], prg)] = int(get(args[0], prg) == get(args[1], prg))
 
                 case _:
                     raise ValueError(f"Invalid opcode {opcode}")
 
-        if debug: print(f"program: {program}")
         if debug: print("===")
 
     return output
