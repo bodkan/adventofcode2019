@@ -1,6 +1,6 @@
 #!/bin/bash
 
-for day in $(seq -f '%02g' 1 1); do
+for day in $(seq -f '%02g' 1 2); do
     echo "Day ${day}"
 
     echo "==="
@@ -8,7 +8,7 @@ for day in $(seq -f '%02g' 1 1); do
     part1=${day}_1.awk
     if [[ -f $part1 ]]; then
         echo "Part 1:"
-        awk --posix -f $part1 < data/${day}_full.txt
+        awk -f $part1 < data/${day}_full.txt
     fi
 
     echo
@@ -16,7 +16,7 @@ for day in $(seq -f '%02g' 1 1); do
     part2=${day}_2.awk
     if [[ -f $part2 ]]; then
         echo "Part 2:"
-        awk --posix -f $part2 < data/${day}_full.txt
+        awk -f $part2 < data/${day}_full.txt
     fi
 
     echo

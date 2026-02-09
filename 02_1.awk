@@ -17,19 +17,13 @@ function execute_program(prog, ___, i) {
             addr2 = prog[i + 2]
             target = prog[i + 3]
 
-            switch (opcode) {
-
-                case 1:
-                    prog[target] = prog[addr1] + prog[addr2]
-                    break
-
-                case 2:
-                    prog[target] = prog[addr1] * prog[addr2]
-                    break
-
-                default:
-                    print "Invalid opcode", opcode
-                    exit
+            if (opcode == 1) {
+                prog[target] = prog[addr1] + prog[addr2]
+            } else if (opcode == 2) {
+                prog[target] = prog[addr1] * prog[addr2]
+            } else {
+                print "Invalid opcode", opcode
+                exit
             }
         }
     }
