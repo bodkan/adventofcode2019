@@ -1,35 +1,9 @@
 BEGIN {
     RS = ","
-
-    read_program("data/02_example_a.txt", prog)
-    print_program(prog)
-    execute_program(prog)
-    read_program("data/02_example_b.txt", prog)
-    print_program(prog)
-
-#    print "\n==="
-#    execute_program(prog)
-#
-#    for (i = 0; i < length(prog); i++) {
-#        printf("%d ", prog[i])
-#    }
-#    print ""
 }
 
-function read_program(file, prog) {
-    delete prog
-    i = 0
-    while ((getline < file) > 0) {
-        prog[i++] = $0
-    }
-    close(file)
-}
-
-function print_program(prog, ___, i) {
-    for (i = 0; i < length(prog); i++) {
-        printf("%d ", prog[i])
-    }
-    print ""
+{
+    prog[NR - 1] = $0
 }
 
 function execute_program(prog, ___, i) {
@@ -59,4 +33,18 @@ function execute_program(prog, ___, i) {
             }
         }
     }
+}
+
+function print_program(prog, ___, i) {
+    for (i = 0; i < length(prog); i++) {
+        printf("%d ", prog[i])
+    }
+    print ""
+}
+
+END {
+    prog[1] = 12
+    prog[2] = 2
+    execute_program(prog)
+    print prog[0]
 }
