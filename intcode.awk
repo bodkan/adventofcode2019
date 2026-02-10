@@ -1,0 +1,30 @@
+function execute_program(prog, ___, i) {
+    for (i = 0; i < length(prog); i += 4) {
+        opcode = prog[i]
+
+        if (opcode == 99) {
+            break
+        } else {
+            addr1 = prog[i + 1]
+            addr2 = prog[i + 2]
+            target = prog[i + 3]
+
+            if (opcode == 1) {
+                prog[target] = prog[addr1] + prog[addr2]
+            } else if (opcode == 2) {
+                prog[target] = prog[addr1] * prog[addr2]
+            } else {
+                print "Invalid opcode", opcode
+                exit
+            }
+        }
+    }
+}
+
+function print_program(prog, ___, i) {
+    for (i = 0; i < length(prog); i++) {
+        printf("%d ", prog[i])
+    }
+    print ""
+}
+
