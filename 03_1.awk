@@ -105,13 +105,8 @@ function detect_cross(crosses, dir1, ax, ay, bx, by, dir2, cx, cy, dx, dy) {
     }
 }
 
-END {
-    read_wire(wires, start_dir, 1)
-    print_wire(wires, start_dir, 1)
-
-    read_wire(wires, start_dir, 2)
-    print_wire(wires, start_dir, 2)
-
+function detect_crosses(wires, start_dir) {
+    # for each segment of wire #1 ...
     curr_dir1 = start_dir[1]
     for (i = 0; i < NF; i++) {
         next_dir1 = flip_direction(curr_dir1)
@@ -119,9 +114,8 @@ END {
         ay = wires[1, i,     curr_dir1, "y"]
         bx = wires[1, i + 1, next_dir1, "x"]
         by = wires[1, i + 1, next_dir1, "y"]
-        #printf("(%d,%d)-(%d,%d)", ax, ay, bx, by)
-        #print " VS "
 
+        # ... go over all segments of wire #2 ...
         curr_dir2 = start_dir[2]
         for (j = 0; j < NF; j++) {
             next_dir2 = flip_direction(curr_dir2)
@@ -131,6 +125,7 @@ END {
             dy = wires[2, j + 1, next_dir2, "y"]
             #printf(" (%d,%d)-(%d,%d)\n", cx, cy, dx, dy)
 
+            # ... and check if the two segments cross
             detect_cross(crosses,
                          next_dir1, ax, ay, bx, by,
                          next_dir2, cx, cy, dx, dy)
@@ -140,19 +135,34 @@ END {
 
         curr_dir1 = next_dir1
     }
+}
 
-
+function find_closest(crossings, ___, i, x, y) {
     closest["x"] = "INF"
     closest["y"] = "INF"
+
     for (i = 1; i <= length(crosses) / 2; i++) {
         x = abs(crosses[i, "x"])
         y = abs(crosses[i, "y"])
+
         if (closest["x"] + closest["y"] > x + y) {
             closest["x"] = x
             closest["y"] = y
         }
-        printf("(%d,%d)\n", crosses[i, "x"], crosses[i, "y"])
-    }
 
-    print "Closest distance: " closest["x"] + closest["y"]
+#       printf("(%d,%d)\n", crosses[i, "x"], crosses[i, "y"])
+    }
+}
+
+END {
+    read_wire(wires, start_dir, 1)
+    #print_wire(wires, start_dir, 1)
+
+    read_wire(wires, start_dir, 2)
+    #print_wire(wires, start_dir, 2)
+
+    detect_crosses(wires, start_dir)
+
+    find_closest(crosses, closest)
+    print closest["x"] + closest["y"]
 }
