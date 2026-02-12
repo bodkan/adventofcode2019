@@ -49,7 +49,7 @@ function read_wire(wires, start_dir, wire_i, ___, i) {
     }
 }
 
-function flip_direction(dir) {
+function switch_direction(dir) {
     return dir == "h" ? "v" : "h"
 }
 
@@ -57,7 +57,7 @@ function print_wire(wires, start_dir, wire_i, ___, i) {
     print "Wire #" wire_i ":"
     curr_dir = start_dir[wire_i]
     for (i = 1; i <= NF; i++) {
-        next_dir = flip_direction(curr_dir)
+        next_dir = switch_direction(curr_dir)
         printf("%d (%d, %d)\n",
                i,
                wires[wire_i, i, next_dir, "x"],
@@ -109,7 +109,7 @@ function detect_crosses(wires, start_dir) {
     # for each segment of wire #1 ...
     curr_dir1 = start_dir[1]
     for (i = 0; i < NF; i++) {
-        next_dir1 = flip_direction(curr_dir1)
+        next_dir1 = switch_direction(curr_dir1)
         ax = wires[1, i,     curr_dir1, "x"]
         ay = wires[1, i,     curr_dir1, "y"]
         bx = wires[1, i + 1, next_dir1, "x"]
@@ -118,7 +118,7 @@ function detect_crosses(wires, start_dir) {
         # ... go over all segments of wire #2 ...
         curr_dir2 = start_dir[2]
         for (j = 0; j < NF; j++) {
-            next_dir2 = flip_direction(curr_dir2)
+            next_dir2 = switch_direction(curr_dir2)
             cx = wires[2, j,     curr_dir2, "x"]
             cy = wires[2, j,     curr_dir2, "y"]
             dx = wires[2, j + 1, next_dir2, "x"]
