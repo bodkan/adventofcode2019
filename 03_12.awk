@@ -16,6 +16,7 @@ function abs(x) {
     return x < 0 ? -x : x
 }
 
+# Convert horizontal movement direction into the number of steps
 function shift_horizontal(step, ___, dir, n) {
     dir = substr(step, 1, 1)
     n = int(substr(step, 2))
@@ -28,6 +29,7 @@ function shift_horizontal(step, ___, dir, n) {
         return 0
 }
 
+# Convert vertical movement direction into the number of steps
 function shift_vertical(step, ___, dir, n) {
     dir = substr(step, 1, 1)
     n = int(substr(step, 2))
@@ -63,20 +65,9 @@ function read_wire(wires, start_dirs, wire_i, ___, i, steps) {
     }
 }
 
+# Helper function for iterating along the wire paths
 function switch_direction(dir) {
     return dir == "h" ? "v" : "h"
-}
-
-function print_wire(wires, start_dirs, wire_i, ___, i, dir) {
-    dir = start_dirs[wire_i]
-    for (i = 0; i <= NF; i++) {
-        printf("%d (%d, %d) [dir %s]\n",
-               i,
-               wires[wire_i, i, dir, "x"],
-               wires[wire_i, i, dir, "y"],
-               dir)
-        dir = switch_direction(dir)
-    }
 }
 
 function detect_cross(crosses, dir1, ax, ay, bx, by, dir2, cx, cy, dx, dy, ___, cross_i) {
@@ -147,6 +138,7 @@ function detect_crosses(crosses, wires, start_dirs,
     }
 }
 
+# Compute solution to Part 1
 function find_closest(closest, crosses, ___, i, x, y) {
     closest = "INF"
 
@@ -157,7 +149,6 @@ function find_closest(closest, crosses, ___, i, x, y) {
         if (closest > x + y) {
             closest = x + y
         }
-
     }
 
     return closest
@@ -213,6 +204,7 @@ function count_steps(crosses, cross_i, wires, wire_i, start_dirs,
     return total
 }
 
+# Compute solution to Part 2
 function find_shortest(crosses, wires, start_dirs, ___, cross_i, s1, s2, min_steps) {
     min_steps = "INF"
     for (cross_i = 1; cross_i <= length(crosses) / 2; cross_i++) {
@@ -223,6 +215,18 @@ function find_shortest(crosses, wires, start_dirs, ___, cross_i, s1, s2, min_ste
         }
     }
     return min_steps
+}
+
+function print_wire(wires, start_dirs, wire_i, ___, i, dir) {
+    dir = start_dirs[wire_i]
+    for (i = 0; i <= NF; i++) {
+        printf("%d (%d, %d) [dir %s]\n",
+               i,
+               wires[wire_i, i, dir, "x"],
+               wires[wire_i, i, dir, "y"],
+               dir)
+        dir = switch_direction(dir)
+    }
 }
 
 END {
