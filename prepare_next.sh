@@ -35,4 +35,5 @@ fi
 vi ${example_path}
 echo "Example data saved in ${example_path}"
 
-touch "${script_prefix}_1.awk" "${script_prefix}_2.awk"
+echo "#! /usr/bin/awk -f" > ${script_prefix}_1.awk
+echo "#! /usr/bin/awk -f" > ${script_prefix}_2.awk
