@@ -1,3 +1,5 @@
+#! /usr/bin/awk -f intcode.awk -f
+
 BEGIN {
     RS = ","
 }

@@ -1,3 +1,5 @@
+#! /usr/bin/awk -f
+
 {
     current = $0;
     while (current > 0) {
