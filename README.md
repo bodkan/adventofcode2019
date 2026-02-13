@@ -18,3 +18,5 @@ aspirations.
 ### Solutions
 
 - [Day 1](https://adventofcode.com/2019/day/1) - [part 1](01_1.awk) [part 2](01_2.awk)
+- [Day 2](https://adventofcode.com/2019/day/2) - [part 1](02_1.awk) [part 2](02_2.awk)
+- [Day 3](https://adventofcode.com/2019/day/3) - [parts 1 and 2](03_12.awk)
