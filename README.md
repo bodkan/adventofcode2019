@@ -3,8 +3,9 @@
 For years I've been reading about the epic Intcode virtual machine puzzles
 featured in AoC 2019 and finally decided to give it a go. This time making it a
 bit <s>easier for myself and writing everything in Python for practice (my
-Python has got a little rusty over the years)</s> more challenging for myself
-and write everything in [POSIX
+Python has got a little rusty over the years)</s> (doing this in Python turned
+out to be too easy and boring) more challenging for myself and write everything
+in [POSIX
 _awk_](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/awk.html)
 (which I have never really used much, believe it or not!).
 
