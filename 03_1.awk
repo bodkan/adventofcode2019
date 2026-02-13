@@ -40,7 +40,7 @@ function shift_vertical(step) {
         return 0
 }
 
-function read_wire(wires, start_dir, wire_i, ___, i) {
+function read_wire(wires, start_dirs, wire_i, ___, i, steps) {
     getline line < FILENAME
     split(line, steps, ",")
 
@@ -51,7 +51,7 @@ function read_wire(wires, start_dir, wire_i, ___, i) {
         # if a wire starts with a horizontal direction, then the "previous"
         # segment (if it existed) would be vertical, and vice versa
         if (i == 1) {
-            start_dir[wire_i] = dir_next
+            start_dirs[wire_i] = dir_next
             wires[wire_i, 0, dir_next, "x"] = 0
             wires[wire_i, 0, dir_next, "y"] = 0
         }
@@ -67,9 +67,9 @@ function switch_direction(dir) {
     return dir == "h" ? "v" : "h"
 }
 
-function print_wire(wires, start_dir, wire_i, ___, i) {
+function print_wire(wires, start_dirs, wire_i, ___, i) {
     print "Wire #" wire_i ":"
-    dir = start_dir[wire_i]
+    dir = start_dirs[wire_i]
     for (i = 0; i <= NF; i++) {
         printf("%d (%d, %d) [dir %s]\n",
                i,
@@ -80,7 +80,8 @@ function print_wire(wires, start_dir, wire_i, ___, i) {
     }
 }
 
-function detect_cross(crosses, dir1, ax, ay, bx, by, dir2, cx, cy, dx, dy) {
+function detect_cross(crosses, dir1, ax, ay, bx, by, dir2, cx, cy, dx, dy,
+                      ___, cross_i) {
     # assign values of h and v variables based on the orientation of both segments
     if (dir1 == "h" && dir2 == "v") {
         h1x = ax; h1y = ay; h2x = bx; h2y = by
@@ -111,17 +112,18 @@ function detect_cross(crosses, dir1, ax, ay, bx, by, dir2, cx, cy, dx, dy) {
         # skip crosses at the origin
         if (v1x == 0 && h1y == 0) return
 
-        printf("Found cross at (%d,%d)!\n",v1x, h1y)
+        #printf("Found cross at (%d,%d)!\n",v1x, h1y)
 
-        next_i = (length(crosses) / 2) + 1
-        crosses[next_i, "x"] = v1x
-        crosses[next_i, "y"] = h1y
+        cross_i = (length(crosses) / 2) + 1
+        crosses[cross_i, "x"] = v1x
+        crosses[cross_i, "y"] = h1y
     }
 }
 
-function detect_crosses(wires, start_dir) {
+function detect_crosses(crosses, wires, start_dirs,
+                        ___, i, j, curr_dir1, curr_dir2, next_dir1, next_dir2) {
     # for each segment of wire #1 ...
-    curr_dir1 = start_dir[1]
+    curr_dir1 = start_dirs[1]
     for (i = 0; i < NF; i++) {
         next_dir1 = switch_direction(curr_dir1)
         ax = wires[1, i,     curr_dir1, "x"]
@@ -130,7 +132,7 @@ function detect_crosses(wires, start_dir) {
         by = wires[1, i + 1, next_dir1, "y"]
 
         # ... go over all segments of wire #2 ...
-        curr_dir2 = start_dir[2]
+        curr_dir2 = start_dirs[2]
         for (j = 0; j < NF; j++) {
             next_dir2 = switch_direction(curr_dir2)
             cx = wires[2, j,     curr_dir2, "x"]
@@ -151,7 +153,7 @@ function detect_crosses(wires, start_dir) {
     }
 }
 
-function find_closest(crossings, ___, i, x, y) {
+function find_closest(closest, crosses, ___, i, x, y) {
     closest["x"] = "INF"
     closest["y"] = "INF"
 
@@ -164,21 +166,95 @@ function find_closest(crossings, ___, i, x, y) {
             closest["y"] = y
         }
 
-#       printf("(%d,%d)\n", crosses[i, "x"], crosses[i, "y"])
+        #printf("(%d,%d)\n", crosses[i, "x"], crosses[i, "y"])
     }
 }
 
+function count_steps(crosses, cross_i, wires, wire_i, start_dirs,
+                     ___, crossx, crossy,curr_dir, next_dir, i, ax, ay, bx, by, 
+                     segment_len, diff, total) {
+    crossx = crosses[cross_i, "x"]
+    crossy = crosses[cross_i, "y"]
+
+    printf("Wire %d, searching for cross: (%d,%d)\n", wire_i, crossx, crossy)
+
+    curr_dir = start_dirs[wire_i]
+    for (i = 0; i < NF; i++) {
+        next_dir = switch_direction(curr_dir)
+
+        ax = wires[wire_i, i,     curr_dir, "x"]
+        ay = wires[wire_i, i,     curr_dir, "y"]
+        bx = wires[wire_i, i + 1, next_dir, "x"]
+        by = wires[wire_i, i + 1, next_dir, "y"]
+
+        segment_len = abs(ax - bx) + abs(ay - by)
+
+        printf("  testing (%d,%d)-(%d,%d) (whole length %d)\n", ax, ay, bx, by, segment_len)
+
+        # left-right segment crosses
+        if      (crossy == ay && ay == by && ax <= crossx && crossx <= bx) {
+            diff = abs(bx - crossx)
+        }
+        # right-left segment crosses
+        else if (crossy == ay && ay == by && bx <= crossx && crossx <= ax) {
+            diff = abs(bx - crossx)
+        }
+        # down-top segment crosses
+        else if (crossx == ax && ax == bx && ay <= crossy && crossy <= by) {
+            diff = abs(by - crossy)
+        }
+        # top-down segment crosses
+        else if (crossx == ax && ax == bx && by <= crossy && crossy <= ay) {
+            diff = abs(by - crossy)
+        }
+        # segment doesn't cross
+        else {
+            diff = 0
+        }
+
+        total += segment_len - diff
+        printf("    -> step %d (total %d)\n", segment_len - diff, total)
+
+        if (diff > 0) {
+            printf("    -> found cross at total %d\n", total)
+            break
+        }
+
+        curr_dir = next_dir
+    }
+
+    return total
+}
+
+function find_shortest(crosses, wires, start_dirs, ___, cross_i) {
+    min_steps = "INF"
+    #for (cross_i = 1; cross_i <= length(crosses) / 2; cross_i++) {
+        cross_i = 1
+        steps1 = count_steps(crosses, cross_i, wires, 1, start_dirs)
+        steps2 = count_steps(crosses, cross_i, wires, 2, start_dirs)
+        print "candidate: " steps1 + steps2
+        if (min_steps > steps1 + steps2) {
+            min_steps = steps1 + steps2
+        }
+    #}
+    print "final: " min_steps
+    return min_steps
+}
+
 END {
-    read_wire(wires, start_dir, 1)
-    print_wire(wires, start_dir, 1)
+    read_wire(wires, start_dirs, 1)
+    #print_wire(wires, start_dirs, 1)
 
-    read_wire(wires, start_dir, 2)
-    print_wire(wires, start_dir, 2)
+    read_wire(wires, start_dirs, 2)
+    #print_wire(wires, start_dirs, 2)
 
-    detect_crosses(wires, start_dir)
+    detect_crosses(crosses, wires, start_dirs)
 
     if (part == "part1") {
-        find_closest(crosses, closest)
+        find_closest(closest, crosses)
         print closest["x"] + closest["y"]
+    } else if (part == "part2") {
+        shortest = find_shortest(crosses, wires, start_dirs)
+        print "result: " shortest
     }
 }
