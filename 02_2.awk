@@ -23,7 +23,7 @@ END {
             result = prog[0]
 
             if (result == 19690720) {
-                print 100 * noun + verb
+                print "Part 2:", 100 * noun + verb
                 exit
             }
         }

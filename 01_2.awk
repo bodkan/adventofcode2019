@@ -13,5 +13,5 @@
 }
 
 END {
-    print total
+    print "Part 2:", total
 }

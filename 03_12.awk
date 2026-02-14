@@ -1,14 +1,6 @@
 #! /usr/bin/awk -f
 
 BEGIN {
-    if (ARGC != 3 || (ARGV[1] != "part1" && ARGV[1] != "part2")) {
-        print "Specify 'part1' or 'part2' as the second argument"
-        exit -1
-    }
-
-    part = ARGV[1]
-    delete ARGV[1]
-
     FS = ","
 }
 
@@ -235,11 +227,9 @@ END {
 
     detect_crosses(crosses, wires, start_dirs)
 
-    if (part == "part1") {
-        closest = find_closest(closest, crosses)
-        print closest
-    } else if (part == "part2") {
-        shortest = find_shortest(crosses, wires, start_dirs)
-        print shortest
-    }
+    closest = find_closest(closest, crosses)
+    print "Part 1:", closest
+
+    shortest = find_shortest(crosses, wires, start_dirs)
+    print "Part 1:", shortest
 }

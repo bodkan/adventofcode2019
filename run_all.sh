@@ -1,30 +1,19 @@
 #!/bin/bash
 
-day="01"
-echo -e "Day ${day}\n===="
-echo "Part 1:"
-./${day}_1.awk data/${day}_full.txt
-echo "Part 2:"
-./${day}_2.awk data/${day}_full.txt
+echo -e "Day 1\n===="
+./01_1.awk data/01_full.txt
+./01_2.awk data/01_full.txt
 echo
 
-day="02"
-echo -e "Day ${day}\n===="
-echo "Part 1:"
-./${day}_1.awk data/${day}_full.txt
-echo "Part 2:"
-./${day}_2.awk data/${day}_full.txt
+echo -e "Day 2\n===="
+./02_1.awk data/02_full.txt
+./02_2.awk data/02_full.txt
 echo
 
-day="03"
-echo -e "Day ${day}\n===="
-echo "Part 1:"
-./${day}_12.awk part1 data/${day}_full.txt
-echo "Part 2:"
-./${day}_12.awk part2 data/${day}_full.txt
+echo -e "Day 3\n===="
+./03_12.awk data/03_full.txt
 echo
 
-day="04"
-echo -e "Day ${day}\n===="
-./${day}_12.awk data/${day}_full.txt
+echo -e "Day 4\n===="
+./04_12.awk data/04_full.txt
 echo

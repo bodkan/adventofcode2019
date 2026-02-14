@@ -12,5 +12,5 @@ END {
     prog[1] = 12
     prog[2] = 2
     execute_program(prog)
-    print prog[0]
+    print "Part 1:", prog[0]
 }

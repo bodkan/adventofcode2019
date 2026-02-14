@@ -35,9 +35,7 @@ fi
 vi ${example_path}
 echo "Example data saved in ${example_path}"
 
-echo "#! /usr/bin/awk -f" > ${script_prefix}_1.awk
-echo "#! /usr/bin/awk -f" > ${script_prefix}_2.awk
+echo "#! /usr/bin/awk -f" > ${script_prefix}_12.awk
 
-chmod +x ${script_prefix}_1.awk
-chmod +x ${script_prefix}_2.awk
+chmod +x ${script_prefix}_12.awk
 
