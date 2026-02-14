@@ -4,7 +4,7 @@ BEGIN {
     MULT =  2
 }
 
-function execute_program(prog, ___, i) {
+function execute_program(prog, ___, i, opcode, arg1, arg2, target) {
     for (i = 0; i < length(prog); i += 4) {
         opcode = prog[i]
 
