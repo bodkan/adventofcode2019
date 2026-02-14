@@ -1,19 +1,19 @@
 #!/bin/bash
 
-echo -e "Day 1\n===="
+echo -e "Day 01\n===="
 ./01_1.awk data/01_full.txt
 ./01_2.awk data/01_full.txt
 echo
 
-echo -e "Day 2\n===="
+echo -e "Day 02\n===="
 ./02_1.awk data/02_full.txt
 ./02_2.awk data/02_full.txt
 echo
 
-echo -e "Day 3\n===="
+echo -e "Day 03\n===="
 ./03_12.awk data/03_full.txt
 echo
 
-echo -e "Day 4\n===="
+echo -e "Day 04\n===="
 ./04_12.awk data/04_full.txt
 echo

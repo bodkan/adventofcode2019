@@ -16,7 +16,7 @@ day_number=$1
 printf -v day "%02d" $day_number
 data_path="data/${day}_full.txt"
 example_path="data/${day}_example.txt"
-script_prefix="${day}"
+script_path="${day}_12.awk"
 
 echo "Fetching puzzle data for year ${year}, day ${day}..."
 echo "---------------------------------------------"
@@ -35,7 +35,6 @@ fi
 vi ${example_path}
 echo "Example data saved in ${example_path}"
 
-echo "#! /usr/bin/awk -f" > ${script_prefix}_12.awk
-
-chmod +x ${script_prefix}_12.awk
+echo "#! /usr/bin/awk -f" > ${script_path}
+chmod +x ${script_path}
 
