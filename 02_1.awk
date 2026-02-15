@@ -5,7 +5,7 @@ BEGIN {
 }
 
 {
-    program[NR - 1] = $0
+    program[NR - 1] = int($1)
 }
 
 END {

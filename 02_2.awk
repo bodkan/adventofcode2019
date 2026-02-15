@@ -5,7 +5,7 @@ BEGIN {
 }
 
 {
-    prog[NR - 1] = $0
+    prog[NR - 1] = int($1)
 }
 
 END {
