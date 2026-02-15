@@ -1,6 +1,4 @@
 data/
 SESSION
 .DS_Store
-__pycache__
 tags
-.python-version
