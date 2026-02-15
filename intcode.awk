@@ -155,7 +155,6 @@ function get(i, args, modes, prog) {
 
 function execute_program(prog, input,
                          ___, output, pointer, opcode, parsed, args, modes, i) {
-
     if (DEBUG) {
         print "Program input:", input
         print "====="

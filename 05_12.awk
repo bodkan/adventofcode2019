@@ -5,10 +5,13 @@ BEGIN {
 }
 
 {
-    prog[NR - 1] = int($1)
+    program[NR - 1] = int($1)
 }
 
 END {
-     print "Part 1:", execute_program(prog, 1)
-     print "Part 2:", execute_program(prog, 5)
+    copy_program(program, p)
+    print "Part 1:", execute_program(p, 1)
+
+    copy_program(program, p)
+    print "Part 2:", execute_program(p, 5)
 }

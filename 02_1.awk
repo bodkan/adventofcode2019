@@ -5,12 +5,12 @@ BEGIN {
 }
 
 {
-    prog[NR - 1] = $0
+    program[NR - 1] = $0
 }
 
 END {
-    prog[1] = 12
-    prog[2] = 2
-    execute_program(prog)
-    print "Part 1:", prog[0]
+    program[1] = 12
+    program[2] = 2
+    execute_program(program)
+    print "Part 1:", program[0]
 }
