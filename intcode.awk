@@ -157,14 +157,18 @@ function execute_program(prog, input,
                          ___, output, pointer, opcode, parsed, args, modes, i) {
 
     if (DEBUG) {
-        print_memory(prog)
         print "Program input:", input
+        print "====="
     }
 
     output = "NONE"
     pointer = 0
 
     while (1) {
+        if (DEBUG) {
+            print "Memory before running the next instruction:"
+            print_array(prog)
+        }
 
         parse_instruction(pointer, prog, parsed, args, modes)
         pointer = parsed["pointer"]
@@ -201,7 +205,7 @@ function execute_program(prog, input,
 
             } else if (opcode == OPCODE["JMPF"]) {
 
-                if (get(0, args, modes, prg) == 0) pointer = get(1, args, modes, prog)
+                if (get(0, args, modes, prog) == 0) pointer = get(1, args, modes, prog)
 
             } else if (opcode == OPCODE["LT"]) {
 
@@ -218,9 +222,17 @@ function execute_program(prog, input,
                 exit
             }
         }
+
+        if (DEBUG) {
+            print "Memory after running the last instruction:"
+            print_array(prog)
+        }
     }
 
-    if (DEBUG == 1) print_memory(prog)
+        if (DEBUG) {
+            print "=====\nMemory after program terminated:"
+            print_array(prog)
+        }
 
     return output
 }
@@ -229,11 +241,6 @@ function copy_program(prog, copy) {
     for (i = 0; i < length(prog); i++) {
         copy[i] = prog[i]
     }
-}
-
-function print_memory(prog) {
-    print "Current memory contents:"
-    print_array(prog)
 }
 
 function print_array(arr, ___, i) {

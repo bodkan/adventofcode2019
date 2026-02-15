@@ -5,10 +5,10 @@ BEGIN {
 }
 
 {
-    prog[NR - 1] = $0
+    prog[NR - 1] = int($1)
 }
 
 END {
-     output = execute_program(prog, input)
-     printf("Input: %d => Output: %d\n", input, output)
+     print "Part 1:", execute_program(prog, 1)
+     print "Part 2:", execute_program(prog, 5)
 }
