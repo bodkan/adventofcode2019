@@ -8,11 +8,11 @@ _awk_](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/awk.html)
 (which I have never really used much, believe it or not!).
 
 Also, unlike my two previous participations
-([2021](https://github.com/bodkan/adventofcode2021),
-[2025](https://github.com/bodkan/adventofcode2025)), I'm working on the 2019
-AoC edition much more casually, a few years down the line, instead of rushing
-through things "in real time". In this day and age, I have zero leetcode
-aspirations.
+([2021](https://github.com/bodkan/adventofcode2021) and
+[2025](https://github.com/bodkan/adventofcode2025), both in R), I'm working on
+the 2019 AoC edition much more casually, a few years down the line, instead of
+rushing through things "in real time". In this day and age, I have zero
+leetcode aspirations.
 
 ### Solutions
 
