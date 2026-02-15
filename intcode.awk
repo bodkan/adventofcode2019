@@ -1,13 +1,13 @@
 BEGIN {
-    OPCODE["ADD"]  = 1;  ARITY[1]  = 3
-    OPCODE["MULT"] = 2;  ARITY[2]  = 3
-    OPCODE["INP"]  = 3;  ARITY[3]  = 1
-    OPCODE["OUTP"] = 4;  ARITY[4]  = 1
-    OPCODE["JMPT"] = 5;  ARITY[5]  = 2
-    OPCODE["JMPF"] = 6;  ARITY[6]  = 2
-    OPCODE["LT"]   = 7;  ARITY[7]  = 3
-    OPCODE["EQ"]   = 8;  ARITY[8]  = 3
-    OPCODE["HALT"] = 99; ARITY[99] = 0
+    OPCODE["ADD"]  = 1;  ARITY[OPCODE["ADD"]]  = 3
+    OPCODE["MULT"] = 2;  ARITY[OPCODE["MULT"]] = 3
+    OPCODE["INP"]  = 3;  ARITY[OPCODE["INP"]]  = 1
+    OPCODE["OUTP"] = 4;  ARITY[OPCODE["OUTP"]] = 1
+    OPCODE["JMPT"] = 5;  ARITY[OPCODE["JMPT"]] = 2
+    OPCODE["JMPF"] = 6;  ARITY[OPCODE["JMPF"]] = 2
+    OPCODE["LT"]   = 7;  ARITY[OPCODE["LT"]]   = 3
+    OPCODE["EQ"]   = 8;  ARITY[OPCODE["EQ"]]   = 3
+    OPCODE["HALT"] = 99; ARITY[OPCODE["HALT"]] = 0
     
     MODE["ADDR"] = "0"
     MODE["VAL"] = "1"
