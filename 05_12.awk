@@ -9,5 +9,6 @@ BEGIN {
 }
 
 END {
-    execute_program(prog, 1)
+     output = execute_program(prog, input)
+     printf("Input: %d => Output: %d\n", input, output)
 }
