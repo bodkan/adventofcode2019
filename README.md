@@ -1,11 +1,11 @@
 # 🎄 Advent of Code 2019 🎄
 
-For years I've been reading about the epic Intcode virtual machine puzzles
-featured in AoC 2019 and finally decided to give it a go. This time making it a
-bit <s>easier for myself and writing everything in Python for practice (my
-Python has got a little rusty over the years)</s> (doing this in Python turned
-out to be too easy and boring) more challenging for myself and write everything
-in [POSIX
+I've been reading about the epic Intcode virtual machine puzzles featured in
+AoC 2019 for years, and finally decided to give it a go. This time making it a
+bit <s>easier for myself and writing everything in Python for practice</s>
+(doing this in Python turned out to be too easy and boring) more challenging
+for myself and write everything in
+[POSIX
 _awk_](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/awk.html)
 (which I have never really used much, believe it or not!).
 
@@ -21,3 +21,4 @@ aspirations.
 - [Day 1](https://adventofcode.com/2019/day/1) - [part 1](01_1.awk) [part 2](01_2.awk)
 - [Day 2](https://adventofcode.com/2019/day/2) - [part 1](02_1.awk) [part 2](02_2.awk)
 - [Day 3](https://adventofcode.com/2019/day/3) - [parts 1 and 2](03_12.awk)
+- [Day 4](https://adventofcode.com/2019/day/4) - [parts 1 and 2](04_12.awk)
