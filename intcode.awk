@@ -17,12 +17,12 @@ BEGIN {
 }
 
 function parse_instruction(pointer, prog, parsed, args, modes,
-                           ___, current, opcode, arity, i, modes_nr, modes_arr, n) {
+                           ___, value, opcode, arity, i, modes_number, modes_parts, n) {
     delete parsed; delete args; delete modes
 
-    current = prog[pointer]
+    value = prog[pointer]
 
-    opcode = current % 100
+    opcode = value % 100
     arity = ARITY[opcode]
 
     if (DEBUG) {
@@ -36,21 +36,21 @@ function parse_instruction(pointer, prog, parsed, args, modes,
     }
 
     if (opcode == OPCODE["HALT"]) {
-        args = "NONE"
-        modes = "NONE"
+        args[0] = "NONE"
+        modes[0] = "NONE"
     } else {
-        modes_nr = int(current / 100)
+        modes_number = int(value / 100)
 
         if (DEBUG) {
             print "\nProcessing mode bits\n"
-            printf("- mode number: %d\n\n", modes_nr)
+            printf("- mode number: %d\n\n", modes_number)
         }
 
         # if given, split the modes number into an array of individual bits
-        if (modes_nr) {
-            split(modes_nr, modes_arr, "")
-            for (i in modes_arr) {
-                modes[i - 1] = modes_arr[i]
+        if (modes_number) {
+            split(modes_number, modes_parts, "")
+            for (i in modes_parts) {
+                modes[i - 1] = modes_parts[i]
             }
         }
 
