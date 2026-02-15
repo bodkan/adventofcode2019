@@ -21,3 +21,8 @@ echo
 echo -e "Day 05\n======"
 ./05_12.awk data/05_full.txt
 echo
+
+echo -e "Day 06\n======"
+./06_1.awk data/06_full.txt
+./06_2.awk data/06_full.txt
+echo
