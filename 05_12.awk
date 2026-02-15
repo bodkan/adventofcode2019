@@ -9,7 +9,5 @@ BEGIN {
 }
 
 END {
-    if (DEBUG) print "Debugging mode on!"
-    print_program(prog)
-    #execute_program(prog, 1)
+    execute_program(prog, 1)
 }

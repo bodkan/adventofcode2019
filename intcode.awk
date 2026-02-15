@@ -16,8 +16,9 @@ BEGIN {
 
 }
 
-function parse_instruction(prog, parsed, args, modes,
-                           ___, current, opcode, arity, i, modes_nr, modes_arr) {
+function parse_instruction(pointer, prog, parsed, args, modes,
+                           ___, current, opcode, arity, i, modes_nr, modes_arr, n) {
+    delete parsed; delete args; delete modes
 
     current = prog[pointer]
 
@@ -25,12 +26,13 @@ function parse_instruction(prog, parsed, args, modes,
     arity = ARITY[opcode]
 
     if (DEBUG) {
-        print "=====\nParsing the next instruction block:"
-        printf("program pointer: %d\n", pointer)
-        printf("current memory block:")
+        print "=====\nParsing next instruction block...\n"
+        printf("- program pointer: %d\n", pointer)
+        printf("- memory block:")
         for (i = pointer; i < pointer + 1 + arity; i++) {
             printf(" %d", prog[i])
         }
+        print ""
     }
 
     if (opcode == OPCODE["HALT"]) {
@@ -38,6 +40,11 @@ function parse_instruction(prog, parsed, args, modes,
         modes = "NONE"
     } else {
         modes_nr = int(current / 100)
+
+        if (DEBUG) {
+            print "\nProcessing mode bits\n"
+            printf("- mode number: %d\n\n", modes_nr)
+        }
 
         # if given, split the modes number into an array of individual bits
         if (modes_nr) {
@@ -49,47 +56,96 @@ function parse_instruction(prog, parsed, args, modes,
 
         # missing modes are automatically assumed to be in ADDR mode so
         # prepend them in front of modes already in the instruction
-        if (length(modes) < length(arity)) {
+        if (length(modes) < arity) {
+            if (DEBUG) printf("Total of %d mode bit(s) missing\n", arity - length(modes))
 
             # first shift modes already given
-            for (i in modes) {
-                modes[i + arity] = modes[i]
-                delete modes[i]
+            if (length(modes) > 0) {
+                if (DEBUG) {
+                    printf("Before shifting mode bits: ")
+                    print_array(modes)
+                }
+
+                n = length(modes)
+                for (i = 0; i < n; i++) {
+                    modes[n + i] = modes[i]
+                    delete modes[i]
+                }
+
+                if (DEBUG) {
+                    printf("After shifting mode bits: ")
+                    print_array(modes)
+                }
             }
 
+            if (DEBUG) {
+                printf("Before prepending mode bits: ")
+                print_array(modes)
+            }
             # then prepend a required number of ADDR modes
-            for (i = 0; i < arity - length(modes); i++) {
-                modes[i] = MODES["ADDR"]
+            n = length(modes)
+            for (i = 0; i < arity - n; i++) {
+                if (DEBUG) print "Prepending ADDR at index", i
+                modes[i] = MODE["ADDR"]
+            }
+            if (DEBUG) {
+                printf("After prepending mode bits: ")
+                print_array(modes)
             }
         }
 
         # opcodes for 'assignment' instructions will have the mode of the
-        # final argument as VAL no matter what the mode actually is
-        # works with the generic get() function)
+        # final argument as VAL 
         if (opcode == OPCODE["ADD"]        \
                || opcode == OPCODE["ADD"]  \
                || opcode == OPCODE["MULT"] \
                || opcode == OPCODE["INP"]  \
                || opcode == OPCODE["LT"]   \
                || opcode == OPCODE["EQ"]) {
+            if (DEBUG) {
+                printf("Before setting target argument mode: ")
+                print_array(modes)
+            }
             modes[0] = MODE["VAL"]
+            if (DEBUG) {
+                printf("After setting target argument mode: ")
+                print_array(modes)
+            }
         }
 
-        # get values of arguments given their modes
-        for (i = length(modes) - 1; i = 0; i--) {
+        # get values of arguments given their modes, storing both pieces of
+        # information in a reversed order
+        n = length(modes)
+        if (DEBUG) {
+            printf("Modes before reversal: ")
+            print_array(modes)
+        }
+        for (i = 0; i < n; i++) {
             args[i] = prog[pointer + i + 1]
+            if (i < n / 2) {
+                tmp = modes[i]
+                modes[i] = modes[n - i - 1]
+                modes[n - i - 1] = tmp
+            }
+        }
+        if (DEBUG) {
+            printf("Modes after reversal: ")
+            print_array(modes)
         }
     }
+
+    parsed["pointer"] = pointer + 1 + arity
+    parsed["opcode"] = opcode
 
     if (DEBUG) {
-        printf("parsed opcode: %d\n  arguments:\n")
+        print "\nFinal parsed data:"
+        printf("- opcode: %d\n", parsed["opcode"])
+        printf("- arguments: ")
         for (i = 0; i < length(args); i++) {
-            printf("    value %d\n    mode %d\n", args[i], modes[i])
+            printf("(value %d, mode %d) ", args[i], modes[i])
         }
+        printf("\n- new pointer: %d\n", parsed["pointer"])
     }
-
-    parsed["pointer"] = pointer
-    parsed["opcode"] = opcode
 }
 
 function get(i, args, modes, prog) {
@@ -103,12 +159,18 @@ function get(i, args, modes, prog) {
 function execute_program(prog, input,
                          ___, output, pointer, opcode, parsed, args, modes, i) {
 
+
+    if (DEBUG) {
+        print_memory(prog)
+        print "Program input:", input
+    }
+
     output = "NONE"
     pointer = 0
 
     while (1) {
 
-        parse_instruction(prog, parsed, args, modes)
+        parse_instruction(pointer, prog, parsed, args, modes)
         pointer = parsed["pointer"]
         opcode = parsed["opcode"]
         
@@ -130,7 +192,11 @@ function execute_program(prog, input,
 
             } else if (opcode == OPCODE["INP"]) {
 
+                print "Before INP"
+                print_memory(prog)
                 prog[get(0, args, modes, prog)] = input
+                print "After INP"
+                print_memory(prog)
 
             } else if (opcode == OPCODE["OUTP"]) {
 
@@ -161,6 +227,8 @@ function execute_program(prog, input,
             }
         }
     }
+
+    if (DEBUG == 1) print_memory(prog)
 }
 
 function copy_program(prog, copy) {
@@ -169,10 +237,19 @@ function copy_program(prog, copy) {
     }
 }
 
-function print_program(prog, ___, i) {
-    for (i = 0; i < length(prog); i++) {
-        printf("%d ", prog[i])
+function print_memory(prog) {
+    print "Current memory contents:"
+    print_array(prog)
+}
+
+function print_array(arr, ___, i) {
+    if (length(arr) == 0) {
+        print "Given array does not have any items!"
+        return
+    }
+
+    for (i = 0; i < length(arr); i++) {
+        printf("%d ", arr[i])
     }
     print ""
 }
-
