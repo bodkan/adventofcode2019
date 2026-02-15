@@ -21,3 +21,4 @@ leetcode aspirations.
 - [Day 3](https://adventofcode.com/2019/day/3) - [parts 1 and 2](03_12.awk)
 - [Day 4](https://adventofcode.com/2019/day/4) - [parts 1 and 2](04_12.awk)
 - [Day 5](https://adventofcode.com/2019/day/5) - [parts 1 and 2](05_12.awk)
+- [Day 6](https://adventofcode.com/2019/day/6) - [part 1](06_1.awk) [part 2](06_2.awk)
