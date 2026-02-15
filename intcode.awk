@@ -16,8 +16,6 @@ BEGIN {
 
 function parse_instruction(pointer, prog, parsed, args, modes,
                            ___, value, opcode, arity, i, modes_number, modes_parts, n) {
-    delete parsed; delete args; delete modes
-
     value = prog[pointer]
 
     opcode = value % 100
@@ -174,6 +172,8 @@ function execute_program(prog, input,
                 exit
             }
         }
+
+        delete parsed; delete args; delete modes
 
         if (DEBUG) {
             print "\nCurrent state of memory:"
