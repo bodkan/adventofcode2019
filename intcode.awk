@@ -1,23 +1,39 @@
 BEGIN {
-    OPCODE["ADD"]  = 1;  ARITY[OPCODE["ADD"]]  = 3
-    OPCODE["MULT"] = 2;  ARITY[OPCODE["MULT"]] = 3
-    OPCODE["INP"]  = 3;  ARITY[OPCODE["INP"]]  = 1
-    OPCODE["OUTP"] = 4;  ARITY[OPCODE["OUTP"]] = 1
-    OPCODE["JMPT"] = 5;  ARITY[OPCODE["JMPT"]] = 2
-    OPCODE["JMPF"] = 6;  ARITY[OPCODE["JMPF"]] = 2
-    OPCODE["LT"]   = 7;  ARITY[OPCODE["LT"]]   = 3
-    OPCODE["EQ"]   = 8;  ARITY[OPCODE["EQ"]]   = 3
-    OPCODE["HALT"] = 99; ARITY[OPCODE["HALT"]] = 0
+    OPCODE["ADD"]  = 1 
+    OPCODE["MULT"] = 2 
+    OPCODE["INP"]  = 3 
+    OPCODE["OUTP"] = 4 
+    OPCODE["JMPT"] = 5 
+    OPCODE["JMPF"] = 6 
+    OPCODE["LT"]   = 7 
+    OPCODE["EQ"]   = 8 
+    OPCODE["HALT"] = 99
     
+    ARITY[OPCODE["ADD"]]  = 3
+    ARITY[OPCODE["MULT"]] = 3
+    ARITY[OPCODE["INP"]]  = 1
+    ARITY[OPCODE["OUTP"]] = 1
+    ARITY[OPCODE["JMPT"]] = 2
+    ARITY[OPCODE["JMPF"]] = 2
+    ARITY[OPCODE["LT"]]   = 3
+    ARITY[OPCODE["EQ"]]   = 3
+    ARITY[OPCODE["HALT"]] = 0
+
     MODE["ADDR"] = "0"
     MODE["VAL"] = "1"
 
 }
 
+# Parse the next instruction and its operands starting from the given pointer
+# to the current state of the program memory. Return the new pointer and the
+# opcode in the 'parsed' array, argument values in the 'args' array, and the
+# memory/value modes of the arguments in the 'modes' array.
 function parse_instruction(pointer, prog, parsed, args, modes,
                            ___, value, opcode, arity, i, modes_number, modes_parts, n) {
+    # memory modes / opcode value
     value = prog[pointer]
 
+    # opcode is in the last two bits
     opcode = value % 100
     arity = ARITY[opcode]
 
@@ -35,6 +51,7 @@ function parse_instruction(pointer, prog, parsed, args, modes,
         args[0] = "NONE"
         modes[0] = "NONE"
     } else {
+        # modes are in the bits before the last two (opcode) bits
         modes_number = int(value / 100)
 
         # if given, split the modes number into an array of individual bits
@@ -100,14 +117,21 @@ function parse_instruction(pointer, prog, parsed, args, modes,
     }
 }
 
+# Extract the value of the i-th argument in the program memory depending
+# on its memory mode 
 function get(i, args, modes, prog) {
     if (modes[i] == MODE["VAL"]) {
         return args[i]
-    } else {
+    } else if (modes[i] == MODE["ADDR"]) {
         return prog[args[i]]
+    } else {
+        printf("Invalid memory mode '%d'!", modes[i])
+        exit
     }
 }
 
+# Execute the program stored in the provided memory block, optionally
+# with the given input value
 function execute_program(prog, input,
                          ___, output, pointer, opcode, parsed, args, modes, i) {
     if (DEBUG) {
