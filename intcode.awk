@@ -24,7 +24,7 @@ function parse_instruction(pointer, prog, parsed, args, modes,
     arity = ARITY[opcode]
 
     if (DEBUG) {
-        print "=====\nParsing next instruction block...\n"
+        print "Parsing next instruction block:\n"
         printf("- program pointer: %d\n", pointer)
         printf("- memory block:")
         for (i = pointer; i < pointer + 1 + arity; i++) {
@@ -39,11 +39,6 @@ function parse_instruction(pointer, prog, parsed, args, modes,
     } else {
         modes_number = int(value / 100)
 
-        if (DEBUG) {
-            print "\nProcessing mode bits\n"
-            printf("- mode number: %d\n\n", modes_number)
-        }
-
         # if given, split the modes number into an array of individual bits
         if (modes_number) {
             split(modes_number, modes_parts, "")
@@ -55,39 +50,17 @@ function parse_instruction(pointer, prog, parsed, args, modes,
         # missing modes are automatically assumed to be in ADDR mode so
         # prepend them in front of modes already in the instruction
         if (length(modes) < arity) {
-            if (DEBUG) printf("Total of %d mode bit(s) missing\n", arity - length(modes))
-
             # first shift modes already given
-            if (DEBUG) {
-                printf("\nBefore shifting mode bits: ")
-                for (i in modes) printf("%d:%d ", i, modes[i]); print ""
-            }
-
             n = length(modes)
             for (i = n - 1; i >= 0; i--) {
                 modes[(arity - n) + i] = modes[i]
                 delete modes[i]
             }
 
-            if (DEBUG) {
-                printf("After shifting mode bits: ")
-                for (i in modes) printf("%d:%d ", i, modes[i]); print ""
-            }
-
-            if (DEBUG) {
-                printf("\nBefore prepending mode bits: ")
-                for (i in modes) printf("%d:%d ", i, modes[i]); print ""
-            }
-
             # then prepend a required number of ADDR modes
             n = length(modes)
             for (i = 0; i < arity - n; i++) {
-                if (DEBUG) print "Prepending ADDR at index", i
                 modes[i] = MODE["ADDR"]
-            }
-            if (DEBUG) {
-                printf("After prepending mode bits: ")
-                for (i in modes) printf("%d:%d ", i, modes[i]); print ""
             }
         }
 
@@ -99,24 +72,12 @@ function parse_instruction(pointer, prog, parsed, args, modes,
                || opcode == OPCODE["INP"]  \
                || opcode == OPCODE["LT"]   \
                || opcode == OPCODE["EQ"]) {
-            if (DEBUG) {
-                printf("\nBefore setting target argument mode: ")
-                print_array(modes)
-            }
             modes[0] = MODE["VAL"]
-            if (DEBUG) {
-                printf("After setting target argument mode: ")
-                print_array(modes)
-            }
         }
 
-        # get values of arguments given their modes, storing both pieces of
-        # information in a reversed order
+        # get values of arguments given their modes, then reverse the
+        # order of the modes as originally specified
         n = length(modes)
-        if (DEBUG) {
-            printf("Modes before reversal: ")
-            print_array(modes)
-        }
         for (i = 0; i < n; i++) {
             args[i] = prog[pointer + i + 1]
             if (i < n / 2) {
@@ -125,23 +86,19 @@ function parse_instruction(pointer, prog, parsed, args, modes,
                 modes[n - i - 1] = tmp
             }
         }
-        if (DEBUG) {
-            printf("Modes after reversal: ")
-            print_array(modes)
-        }
     }
 
     parsed["pointer"] = pointer + 1 + arity
     parsed["opcode"] = opcode
 
     if (DEBUG) {
-        print "\nFinal parsed data:"
+        print "\nParsed instruction data:"
         printf("- opcode: %d\n", parsed["opcode"])
         printf("- arguments: ")
         for (i = 0; i < length(args); i++) {
             printf("(value %d, mode %d) ", args[i], modes[i])
         }
-        printf("\n- new pointer: %d\n", parsed["pointer"])
+        printf("\n- updated pointer: %d\n", parsed["pointer"])
     }
 }
 
@@ -156,7 +113,9 @@ function get(i, args, modes, prog) {
 function execute_program(prog, input,
                          ___, output, pointer, opcode, parsed, args, modes, i) {
     if (DEBUG) {
-        print "Program input:", input
+        print "\nProgram input:", input
+        print "Initial state of memory:"
+        print_array(prog)
         print "====="
     }
 
@@ -164,11 +123,6 @@ function execute_program(prog, input,
     pointer = 0
 
     while (1) {
-        if (DEBUG) {
-            print "Memory before running the next instruction:"
-            print_array(prog)
-        }
-
         parse_instruction(pointer, prog, parsed, args, modes)
         pointer = parsed["pointer"]
         opcode = parsed["opcode"]
@@ -196,7 +150,6 @@ function execute_program(prog, input,
             } else if (opcode == OPCODE["OUTP"]) {
 
                 output = get(0, args, modes, prog)
-                if (DEBUG) printf("=> %s\n", output)
 
             } else if (opcode == OPCODE["JMPT"]) {
 
@@ -223,15 +176,17 @@ function execute_program(prog, input,
         }
 
         if (DEBUG) {
-            print "Memory after running the last instruction:"
+            print "\nCurrent state of memory:"
             print_array(prog)
+            print "====="
         }
+
     }
 
-        if (DEBUG) {
-            print "=====\nMemory after program terminated:"
-            print_array(prog)
-        }
+    if (DEBUG) {
+        print "\nFinal state of memory:"
+        print_array(prog)
+    }
 
     return output
 }
