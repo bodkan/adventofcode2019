@@ -201,7 +201,7 @@ function execute_program(prog, input,
             } else if (opcode == OPCODE["OUTP"]) {
 
                 output = get(0, args, modes, prog)
-                if (DEBUG) printf("=> %s", output)
+                if (DEBUG) printf("=> %s\n", output)
 
             } else if (opcode == OPCODE["JMPT"]) {
 
@@ -218,8 +218,12 @@ function execute_program(prog, input,
 
             } else if (opcode == OPCODE["EQ"]) {
 
+                print "Before EQ"
+                print_memory(prog)
                 prog[get(2, args, modes, prog)] = \
                     int(get(0, args, modes, prog) == get(1, args, modes, prog))
+                print "After EQ"
+                print_memory(prog)
 
             } else {
                 print "Invalid opcode: ", opcode
