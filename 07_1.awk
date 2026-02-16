@@ -20,10 +20,10 @@ END {
     max_signal = "-INF"
 
     for (a in phases) {
-    for (b in phases) { if (b == a) continue
-    for (c in phases) { if (c == a || c == b) continue
-    for (d in phases) { if (d == a || d == b || d == c) continue
-    for (e in phases) { if (e == a || e == b || e == c || e == d) continue
+    for (b in phases) { if (a == b) continue
+    for (c in phases) { if (a == c || b == c) continue
+    for (d in phases) { if (a == d || b == d || c == d) continue
+    for (e in phases) { if (a == e || b == e || c == e || d == e) continue
 
     out_a = test_program(program, phases[a], 0)
     out_b = test_program(program, phases[b], out_a)
