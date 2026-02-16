@@ -19,8 +19,8 @@ BEGIN {
     ARITY[OPCODE["EQ"]]   = 3
     ARITY[OPCODE["HALT"]] = 0
 
-    MODE["ADDR"] = "0"
-    MODE["VAL"] = "1"
+    MODE["ADDR"] = 0
+    MODE["VAL"] = 1
 
 }
 
