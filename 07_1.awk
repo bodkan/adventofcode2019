@@ -26,31 +26,27 @@ END {
 
         for (b in phases) {
             if (b == a) continue
-
             in_c = test_program("B", program, phases[b], in_b)
 
             for (c in phases) {
                 if (c == a || c == b) continue
-
                 in_d = test_program("C", program, phases[c], in_c)
 
                 for (d in phases) {
                     if (d == a || d == b || d == c) continue
-
                     in_e = test_program("D", program, phases[d], in_d)
 
                     for (e in phases) {
                         if (e == a || e == b || e == c || e == d) continue
+                        result = test_program("E", program, phases[e], in_e)
 
-                        signal = test_program("E", program, phases[e], in_e)
-
-                        if (signal > max_signal) {
-                            max_signal = signal
+                        if (result > maximum) {
+                            maximum = result
                         }
                     }
                 }
             }
         }
     }
-    print "Part 1:", max_signal
+    print "Part 1:", maximum
 }
