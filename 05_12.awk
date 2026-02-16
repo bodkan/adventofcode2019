@@ -10,8 +10,10 @@ BEGIN {
 
 END {
     copy_program(program, p)
-    print "Part 1:", execute_program(p, 1)
+    inputs[0] = 1
+    print "Part 1:", execute_program(p, inputs)
 
     copy_program(program, p)
-    print "Part 2:", execute_program(p, 5)
+    inputs[0] = 5
+    print "Part 2:", execute_program(p, inputs)
 }

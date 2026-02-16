@@ -132,17 +132,19 @@ function get(i, args, modes, prog) {
 
 # Execute the program stored in the provided memory block, optionally
 # with the given input value
-function execute_program(prog, input,
+function execute_program(prog, inputs,
                          ___, output, pointer, opcode, parsed, args, modes, i) {
     if (DEBUG) {
-        print "\nProgram input:", input
-        print "Initial state of memory:"
-        print_array(prog)
+        printf("\nProgram inputs: ")
+        for (i = 0; i < length(inputs); i++) printf("%d ", inputs[i])
+        print "\nInitial state of memory:"
+        print_program(prog)
         print "====="
     }
 
     output = "NONE"
     pointer = 0
+    i = 0
 
     while (1) {
         parse_instruction(pointer, prog, parsed, args, modes)
@@ -167,7 +169,12 @@ function execute_program(prog, input,
 
             } else if (opcode == OPCODE["INP"]) {
 
-                prog[get(0, args, modes, prog)] = input
+                if (length(inputs) == 0) {
+                    print "No further inputs available!"
+                    exit
+                }
+
+                prog[get(0, args, modes, prog)] = inputs[i++]
 
             } else if (opcode == OPCODE["OUTP"]) {
 
@@ -201,7 +208,7 @@ function execute_program(prog, input,
 
         if (DEBUG) {
             print "\nCurrent state of memory:"
-            print_array(prog)
+            print_program(prog)
             print "====="
         }
 
@@ -209,19 +216,19 @@ function execute_program(prog, input,
 
     if (DEBUG) {
         print "\nFinal state of memory:"
-        print_array(prog)
+        print_program(prog)
     }
 
     return output
 }
 
-function copy_program(prog, copy) {
+function copy_program(prog, copy, ___, i) {
     for (i = 0; i < length(prog); i++) {
         copy[i] = prog[i]
     }
 }
 
-function print_array(arr, ___, i) {
+function print_program(arr, ___, i) {
     if (length(arr) == 0) {
         print "Given array does not have any items!"
         return
