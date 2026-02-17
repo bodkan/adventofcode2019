@@ -139,11 +139,11 @@ function execute_program(program, inputs, state,
         print "====="
     }
 
-    if (!("pointer" in state)) state["pointer"] = 0
+    pointer = int(state["pointer"])
 
     for (;;) {
-        parse_instruction(state["pointer"], program, parsed, args, modes)
-        state["pointer"] = parsed["pointer"]
+        parse_instruction(pointer, program, parsed, args, modes)
+        pointer = parsed["pointer"]
         opcode = parsed["opcode"]
         
         if (opcode == OPCODE["HALT"]) {
@@ -181,13 +181,13 @@ function execute_program(program, inputs, state,
             } else if (opcode == OPCODE["JMPT"]) {
 
                 if (get(0, args, modes, program) != 0) {
-                    state["pointer"] = get(1, args, modes, program)
+                    pointer = get(1, args, modes, program)
                 }
 
             } else if (opcode == OPCODE["JMPF"]) {
 
                 if (get(0, args, modes, program) == 0) {
-                    state["pointer"] = get(1, args, modes, program)
+                    pointer = get(1, args, modes, program)
                 }
 
             } else if (opcode == OPCODE["LT"]) {
@@ -209,6 +209,8 @@ function execute_program(program, inputs, state,
         }
 
         delete parsed; delete args; delete modes
+
+        state["pointer"] = pointer
 
         if (DEBUG) {
             print "\nCurrent state of memory:"
