@@ -133,17 +133,20 @@ function get(i, args, modes, program) {
 # Execute the program stored in the provided memory block
 function execute_program(program, inputs, state,
                          ___, opcode, parsed, args, modes, i) {
+
+    if (!("pointer" in state)) state["pointer"] = 0
+    i = 0
+
     if (DEBUG) {
+        print "\nInitial pointer value:", state["pointer"]
         print "\nInitial state of memory:"
         print_program(program)
         print "====="
     }
 
-    pointer = int(state["pointer"])
-
     for (;;) {
-        parse_instruction(pointer, program, parsed, args, modes)
-        pointer = parsed["pointer"]
+        parse_instruction(state["pointer"], program, parsed, args, modes)
+        state["pointer"] = parsed["pointer"]
         opcode = parsed["opcode"]
         
         if (opcode == OPCODE["HALT"]) {
@@ -167,11 +170,7 @@ function execute_program(program, inputs, state,
 
             } else if (opcode == OPCODE["INP"]) {
 
-                if (i == length(inputs)) {
-                    print "No remaining inputs! Suspending execution..."
-                    return
-                }
-
+                if (i == length(inputs)) return
                 program[get(0, args, modes, program)] = inputs[i++]
 
             } else if (opcode == OPCODE["OUTP"]) {
@@ -181,13 +180,13 @@ function execute_program(program, inputs, state,
             } else if (opcode == OPCODE["JMPT"]) {
 
                 if (get(0, args, modes, program) != 0) {
-                    pointer = get(1, args, modes, program)
+                    state["pointer"] = get(1, args, modes, program)
                 }
 
             } else if (opcode == OPCODE["JMPF"]) {
 
                 if (get(0, args, modes, program) == 0) {
-                    pointer = get(1, args, modes, program)
+                    state["pointer"] = get(1, args, modes, program)
                 }
 
             } else if (opcode == OPCODE["LT"]) {
@@ -209,8 +208,6 @@ function execute_program(program, inputs, state,
         }
 
         delete parsed; delete args; delete modes
-
-        state["pointer"] = pointer
 
         if (DEBUG) {
             print "\nCurrent state of memory:"

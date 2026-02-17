@@ -21,8 +21,6 @@ function test_amplifier(program, phase, value, state, ___, inputs, copy) {
 END {
     split("4,3,2,1,0", phases, ",")
 
-    max_signal = "-INF"
-
     for (a in phases) {
     for (b in phases) { if (a == b) continue
     for (c in phases) { if (a == c || b == c) continue
