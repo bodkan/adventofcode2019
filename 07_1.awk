@@ -8,10 +8,14 @@ BEGIN {
     program[NR - 1] = int($1)
 }
 
-function test_program(program, p, i, ___, inputs, copy) {
+function test_amplifier(program, phase, value, state, ___, inputs, copy) {
     copy_program(program, copy)
-    inputs[0] = p; inputs[1] = i
-    return execute_program(copy, inputs)
+
+    # reset data from previous runs
+    delete state
+    inputs[0] = phase; inputs[1] = value
+
+    execute_program(copy, inputs, state)
 }
 
 END {
@@ -25,14 +29,14 @@ END {
     for (d in phases) { if (a == d || b == d || c == d) continue
     for (e in phases) { if (a == e || b == e || c == e || d == e) continue
 
-    out_a = test_program(program, phases[a], 0)
-    out_b = test_program(program, phases[b], out_a)
-    out_c = test_program(program, phases[c], out_b)
-    out_d = test_program(program, phases[d], out_c)
-    final = test_program(program, phases[e], out_d)
+    test_amplifier(program, phases[a], 0,                 state_a)
+    test_amplifier(program, phases[b], state_a["output"], state_b)
+    test_amplifier(program, phases[c], state_b["output"], state_c)
+    test_amplifier(program, phases[d], state_c["output"], state_d)
+    test_amplifier(program, phases[e], state_d["output"], state_e)
 
-    if (final > maximum) {
-        maximum = final
+    if (state_e["output"] > maximum) {
+        maximum = state_e["output"]
     }
 
     }}}}}

@@ -28,10 +28,10 @@ BEGIN {
 # to the current state of the program memory. Return the new pointer and the
 # opcode in the 'parsed' array, argument values in the 'args' array, and the
 # memory/value modes of the arguments in the 'modes' array.
-function parse_instruction(pointer, prog, parsed, args, modes,
+function parse_instruction(pointer, program, parsed, args, modes,
                            ___, value, opcode, arity, i, modes_number, modes_parts, n) {
     # memory modes / opcode value
-    value = prog[pointer]
+    value = program[pointer]
 
     # opcode is in the last two bits
     opcode = value % 100
@@ -42,7 +42,7 @@ function parse_instruction(pointer, prog, parsed, args, modes,
         printf("- program pointer: %d\n", pointer)
         printf("- memory block:")
         for (i = pointer; i < pointer + 1 + arity; i++) {
-            printf(" %d", prog[i])
+            printf(" %d", program[i])
         }
         print ""
     }
@@ -94,7 +94,7 @@ function parse_instruction(pointer, prog, parsed, args, modes,
         # order of the modes as originally specified
         n = length(modes)
         for (i = 0; i < n; i++) {
-            args[i] = prog[pointer + i + 1]
+            args[i] = program[pointer + i + 1]
             if (i < n / 2) {
                 tmp = modes[i]
                 modes[i] = modes[n - i - 1]
@@ -119,84 +119,100 @@ function parse_instruction(pointer, prog, parsed, args, modes,
 
 # Extract the value of the i-th argument in the program memory depending
 # on its memory mode 
-function get(i, args, modes, prog) {
+function get(i, args, modes, program) {
     if (modes[i] == MODE["VAL"]) {
         return args[i]
     } else if (modes[i] == MODE["ADDR"]) {
-        return prog[args[i]]
+        return program[args[i]]
     } else {
         printf("Invalid memory mode '%d'!", modes[i])
         exit
     }
 }
 
-# Execute the program stored in the provided memory block, optionally
-# with the given input value
-function execute_program(prog, inputs,
-                         ___, output, pointer, opcode, parsed, args, modes, i) {
+# Execute the program stored in the provided memory block
+function execute_program(program, inputs, state,
+                         ___, opcode, parsed, args, modes, i) {
     if (DEBUG) {
-        printf("\nProgram inputs: ")
-        for (i = 0; i < length(inputs); i++) printf("%d ", inputs[i])
         print "\nInitial state of memory:"
-        print_program(prog)
+        print_program(program)
         print "====="
     }
 
-    output = "NONE"
-    pointer = 0
-    i = 0
+    if (!("pointer" in state)) state["pointer"] = 0
 
-    while (1) {
-        parse_instruction(pointer, prog, parsed, args, modes)
-        pointer = parsed["pointer"]
+    for (;;) {
+        parse_instruction(state["pointer"], program, parsed, args, modes)
+        state["pointer"] = parsed["pointer"]
         opcode = parsed["opcode"]
         
         if (opcode == OPCODE["HALT"]) {
 
-            break
+            state["halted"] = 1
+            return
 
         } else {
 
             if (opcode == OPCODE["ADD"]) {
 
-                prog[get(2, args, modes, prog)] = \
-                    get(0, args, modes, prog) + get(1, args, modes, prog)
+                program[get(2, args, modes, program)] =  \
+                          get(0, args, modes, program) + \
+                          get(1, args, modes, program)
 
             } else if (opcode == OPCODE["MULT"]) {
 
-                prog[get(2, args, modes, prog)] = \
-                    get(0, args, modes, prog) * get(1, args, modes, prog)
+                program[get(2, args, modes, program)] =  \
+                          get(0, args, modes, program) * \
+                          get(1, args, modes, program)
 
             } else if (opcode == OPCODE["INP"]) {
 
-                if (length(inputs) == 0) {
-                    print "No further inputs available!"
-                    exit
-                }
-
-                prog[get(0, args, modes, prog)] = inputs[i++]
+#               if (length(inputs) == 0) {
+#                   print "No remaining inputs! Suspending execution..."
+#                   return
+#               }
+#               print "INPUTS!", length(inputs)
+#               for (i = 0; i < length(inputs); i++) {
+#                   if (i in inputs)
+#                       printf("%d ", inputs[i])
+#               }
+#               print ""
+#               for (i = 0; i < length(inputs); i++) {
+#                   if (i in inputs) 
+#                       break
+#               }
+#               print "Using next input: ", inputs[i], "length", length(inputs)
+                program[get(0, args, modes, program)] = inputs[i++]
+                #delete inputs[i]
+#               print "Now deleted length", length(inputs)
 
             } else if (opcode == OPCODE["OUTP"]) {
 
-                output = get(0, args, modes, prog)
+                state["output"] = get(0, args, modes, program)
 
             } else if (opcode == OPCODE["JMPT"]) {
 
-                if (get(0, args, modes, prog) != 0) pointer = get(1, args, modes, prog)
+                if (get(0, args, modes, program) != 0) {
+                    state["pointer"] = get(1, args, modes, program)
+                }
 
             } else if (opcode == OPCODE["JMPF"]) {
 
-                if (get(0, args, modes, prog) == 0) pointer = get(1, args, modes, prog)
+                if (get(0, args, modes, program) == 0) {
+                    state["pointer"] = get(1, args, modes, program)
+                }
 
             } else if (opcode == OPCODE["LT"]) {
 
-                prog[get(2, args, modes, prog)] = \
-                    int(get(0, args, modes, prog) < get(1, args, modes, prog))
+                program[get(2, args, modes, program)] =      \
+                          int(get(0, args, modes, program) < \
+                              get(1, args, modes, program))
 
             } else if (opcode == OPCODE["EQ"]) {
 
-                prog[get(2, args, modes, prog)] = \
-                    int(get(0, args, modes, prog) == get(1, args, modes, prog))
+                program[get(2, args, modes, program)] =       \
+                          int(get(0, args, modes, program) == \
+                              get(1, args, modes, program))
 
             } else {
                 print "Invalid opcode: ", opcode
@@ -208,7 +224,7 @@ function execute_program(prog, inputs,
 
         if (DEBUG) {
             print "\nCurrent state of memory:"
-            print_program(prog)
+            print_program(program)
             print "====="
         }
 
@@ -216,26 +232,24 @@ function execute_program(prog, inputs,
 
     if (DEBUG) {
         print "\nFinal state of memory:"
-        print_program(prog)
-    }
-
-    return output
-}
-
-function copy_program(prog, copy, ___, i) {
-    for (i = 0; i < length(prog); i++) {
-        copy[i] = prog[i]
+        print_program(program)
     }
 }
 
-function print_program(arr, ___, i) {
-    if (length(arr) == 0) {
+function copy_program(program, copy, ___, i) {
+    for (i = 0; i < length(program); i++) {
+        copy[i] = program[i]
+    }
+}
+
+function print_program(program, ___, i) {
+    if (length(program) == 0) {
         print "Given array does not have any items!"
         return
     }
 
-    for (i = 0; i < length(arr); i++) {
-        printf("%d ", arr[i])
+    for (i = 0; i < length(program); i++) {
+        printf("%d ", program[i])
     }
     print ""
 }
