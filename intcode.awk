@@ -167,24 +167,12 @@ function execute_program(program, inputs, state,
 
             } else if (opcode == OPCODE["INP"]) {
 
-#               if (length(inputs) == 0) {
-#                   print "No remaining inputs! Suspending execution..."
-#                   return
-#               }
-#               print "INPUTS!", length(inputs)
-#               for (i = 0; i < length(inputs); i++) {
-#                   if (i in inputs)
-#                       printf("%d ", inputs[i])
-#               }
-#               print ""
-#               for (i = 0; i < length(inputs); i++) {
-#                   if (i in inputs) 
-#                       break
-#               }
-#               print "Using next input: ", inputs[i], "length", length(inputs)
+                if (i == length(inputs)) {
+                    print "No remaining inputs! Suspending execution..."
+                    return
+                }
+
                 program[get(0, args, modes, program)] = inputs[i++]
-                #delete inputs[i]
-#               print "Now deleted length", length(inputs)
 
             } else if (opcode == OPCODE["OUTP"]) {
 
