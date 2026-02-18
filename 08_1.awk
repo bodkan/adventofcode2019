@@ -4,14 +4,18 @@ BEGIN {
     FS = ""
 }
 
+# read the single list of numbers, breaking them into L "layers"
+# of "images", each size of W * H "pixels" 
 {
     L = NF / (W * H)
+
     for (i = 1; i <= NF; i++) {
         layer = int((i - 1) / (W * H))
-        n = (i - 1) % (W * H)
 
-        col = n % W
-        row = int(n / W)
+        size = (i - 1) % (W * H)
+        row = int(size / W)
+        col = size % W
+
         pixels[layer, row, col] = $i
     }
 }
@@ -19,20 +23,19 @@ BEGIN {
 END {
     min_0 = "INF"
 
-    for (n = 0; n < L; n++) {
-        if (DEBUG) printf("Layer %d:\n", n)
-        for (r = 0; r < H; r++) {
-            for (c = 0; c < W; c++) {
-                counter[pixels[n, r, c]] += 1
-                if (DEBUG) printf("%d", x)
+    for (layer = 0; layer < L; layer++) {
+        for (row = 0; row < H; row++) {
+            for (col = 0; col < W; col++) {
+                counter[pixels[layer, row, col]] += 1
             }
-            if (DEBUG) print ""
         }
-        if (DEBUG) print ""
 
+        # record the number of 1 and 2 digits if this layer has less 0 digits
         if (counter[0] <= min_0) {
             min_0 = counter[0]; min_1 = counter[1]; min_2 = counter[2]
         }
+
+        # reset the counters for the next layer
         delete counter
     }
 

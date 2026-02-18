@@ -31,3 +31,8 @@ echo -e "Day 07\n======"
 ./07_1.awk data/07.txt
 ./07_2.awk data/07.txt
 echo
+
+echo -e "Day 08\n======"
+./08_1.awk -v W=25 -v H=6 data/08.txt
+./08_2.awk -v W=25 -v H=6 data/08.txt
+echo
