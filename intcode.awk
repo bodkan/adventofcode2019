@@ -131,14 +131,21 @@ function get(i, args, modes, program) {
 }
 
 # Execute the program stored in the provided memory block
-function execute_program(program, inputs, state,
+function execute_program(program, inputs, state, suspend,
                          ___, opcode, parsed, args, modes, i) {
 
+    # later IntCode VM iterations are supposed to suspend after INP or OUTP,
+    # but allow running older puzzles unmodified
+    if (suspend == "") suspend = 1
+
+    # if the VM instance wasn't suspended, initialize the program counter
     if (!("pointer" in state)) state["pointer"] = 0
+
     i = 0
 
     if (DEBUG) {
         print "\nInitial pointer value:", state["pointer"]
+        print "\nInitial number of inputs:", length(inputs)
         print "\nInitial state of memory:"
         print_program(program)
         print "====="
@@ -172,7 +179,8 @@ function execute_program(program, inputs, state,
 
                 if (i == length(inputs)) {
                     delete inputs
-                    return
+                    # allow not suspending to avoid older IntCode puzzles to run
+                    if (suspend) return
                 }
                 program[get(0, args, modes, program)] = inputs[i++]
 
@@ -180,7 +188,8 @@ function execute_program(program, inputs, state,
 
                 state["output"] = get(0, args, modes, program)
                 delete inputs
-                return
+                # allow not suspending to avoid older IntCode puzzles to run
+                if (suspend) return
 
             } else if (opcode == OPCODE["JMPT"]) {
 

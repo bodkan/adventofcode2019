@@ -9,11 +9,13 @@ BEGIN {
 }
 
 END {
-    copy_program(program, p)
-    inputs[0] = 1
-    print "Part 1:", execute_program(p, inputs)
+    # reset initial state due to changes to IntCode VM introduced in day 7
+    copy_program(program, p); inputs[0] = 1; delete state
+    execute_program(p, inputs, state, 0)
+    print "Part 1:", state["output"]
 
-    copy_program(program, p)
-    inputs[0] = 5
-    print "Part 2:", execute_program(p, inputs)
+    # reset initial state due to changes to IntCode VM introduced in day 7
+    copy_program(program, p); inputs[0] = 5; delete state
+    execute_program(p, inputs, state, 0)
+    print "Part 2:", state["output"]
 }
