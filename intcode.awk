@@ -179,7 +179,7 @@ function execute_program(program, inputs, state, suspend,
 
                 if (i == length(inputs)) {
                     delete inputs
-                    # allow not suspending to avoid older IntCode puzzles to run
+                    # allow not suspending to keep older IntCode puzzles working
                     if (suspend) return
                 }
                 program[get(0, args, modes, program)] = inputs[i++]
@@ -188,7 +188,7 @@ function execute_program(program, inputs, state, suspend,
 
                 state["output"] = get(0, args, modes, program)
                 delete inputs
-                # allow not suspending to avoid older IntCode puzzles to run
+                # allow not suspending to keep older IntCode puzzles working
                 if (suspend) return
 
             } else if (opcode == OPCODE["JMPT"]) {

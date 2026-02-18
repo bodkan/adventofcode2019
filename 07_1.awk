@@ -8,7 +8,7 @@ BEGIN {
     program[NR - 1] = int($1)
 }
 
-function test_amplifier(program, phase, value, state, ___, inputs, copy) {
+function run_amplifier(program, phase, value, state, ___, inputs, copy) {
     copy_program(program, copy)
 
     # reset data from previous runs
@@ -27,11 +27,11 @@ END {
     for (d in phases) { if (a == d || b == d || c == d) continue
     for (e in phases) { if (a == e || b == e || c == e || d == e) continue
 
-    test_amplifier(program, phases[a], 0,                 state_a)
-    test_amplifier(program, phases[b], state_a["output"], state_b)
-    test_amplifier(program, phases[c], state_b["output"], state_c)
-    test_amplifier(program, phases[d], state_c["output"], state_d)
-    test_amplifier(program, phases[e], state_d["output"], state_e)
+    run_amplifier(program, phases[a], 0,                 state_a)
+    run_amplifier(program, phases[b], state_a["output"], state_b)
+    run_amplifier(program, phases[c], state_b["output"], state_c)
+    run_amplifier(program, phases[d], state_c["output"], state_d)
+    run_amplifier(program, phases[e], state_d["output"], state_e)
 
     if (state_e["output"] > maximum) {
         maximum = state_e["output"]
@@ -40,4 +40,5 @@ END {
     }}}}}
 
     print "Part 1:", maximum
+    if (maximum != 437860) print "Not the expected answer!"
 }

@@ -8,6 +8,28 @@ BEGIN {
     program[NR - 1] = int($1)
 }
 
+function reset_amplifiers() {
+    copy_program(program, program_a)
+    copy_program(program, program_b)
+    copy_program(program, program_c)
+    copy_program(program, program_d)
+    copy_program(program, program_e)
+}
+
+function reset_states() {
+    delete state_a
+    delete state_b
+    delete state_c
+    delete state_d
+    delete state_e
+
+    inputs_a[0] = phases[a]
+    inputs_b[0] = phases[b]
+    inputs_c[0] = phases[c]
+    inputs_d[0] = phases[d]
+    inputs_e[0] = phases[e]
+}
+
 function run_amplifier(program, inputs, signal, state, i) {
     inputs[length(inputs)] = int(signal)
     execute_program(program, inputs, state)
@@ -22,23 +44,8 @@ END {
     for (d in phases) { if (a == d || b == d || c == d) continue
     for (e in phases) { if (a == e || b == e || c == e || d == e) continue
 
-    copy_program(program, program_a)
-    copy_program(program, program_b)
-    copy_program(program, program_c)
-    copy_program(program, program_d)
-    copy_program(program, program_e)
-
-    delete state_a
-    delete state_b
-    delete state_c
-    delete state_d
-    delete state_e
-
-    inputs_a[0] = phases[a]
-    inputs_b[0] = phases[b]
-    inputs_c[0] = phases[c]
-    inputs_d[0] = phases[d]
-    inputs_e[0] = phases[e]
+    reset_amplifiers()
+    reset_states()
 
     while (state_e["halted"] != 1) {
         run_amplifier(program_a, inputs_a, state_e["output"], state_a)
@@ -55,4 +62,5 @@ END {
     }}}}}
 
     print "Part 2:", maximum
+    if (maximum != 49810599) print "Not the expected answer!"
 }
