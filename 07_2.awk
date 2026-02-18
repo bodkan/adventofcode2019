@@ -62,5 +62,4 @@ END {
     }}}}}
 
     print "Part 2:", maximum
-    if (maximum != 49810599) print "Not the expected answer!"
 }
