@@ -5,7 +5,7 @@ AoC 2019 for years, and finally decided to give it a go. This time making it a
 bit <s>easier for myself and writing everything in Python</s> more challenging
 for myself and writing everything in [POSIX
 _awk_](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/awk.html)
-(which I have never really used much, believe it or not!).
+(which I have never really used before, believe it or not!).
 
 Also, unlike my two previous participations
 ([2021](https://github.com/bodkan/adventofcode2021) and
