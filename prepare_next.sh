@@ -14,7 +14,7 @@ year=2019
 day_number=$1
 
 printf -v day "%02d" $day_number
-data_path="data/${day}_full.txt"
+data_path="data/${day}.txt"
 script_path="${day}_1.awk"
 
 echo "Fetching puzzle data for year ${year}, day ${day}..."
@@ -28,7 +28,7 @@ if grep -Eq '404 Not Found|endpoint' $data_path; then
     rm $data_path
     exit 1
 else
-    echo "Full data saved in ${data_path}"
+    echo "Data saved in ${data_path}"
 fi
 
 echo "#! /usr/bin/awk -f" > ${script_path}
