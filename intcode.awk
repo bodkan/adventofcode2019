@@ -151,7 +151,6 @@ function execute_program(program, inputs, state,
         
         if (opcode == OPCODE["HALT"]) {
 
-            print "HALTED!"
             state["halted"] = 1
             return
 
@@ -171,12 +170,17 @@ function execute_program(program, inputs, state,
 
             } else if (opcode == OPCODE["INP"]) {
 
-                if (i == length(inputs)) return
+                if (i == length(inputs)) {
+                    delete inputs
+                    return
+                }
                 program[get(0, args, modes, program)] = inputs[i++]
 
             } else if (opcode == OPCODE["OUTP"]) {
 
                 state["output"] = get(0, args, modes, program)
+                delete inputs
+                return
 
             } else if (opcode == OPCODE["JMPT"]) {
 

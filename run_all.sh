@@ -29,4 +29,5 @@ echo
 
 echo -e "Day 07\n======"
 ./07_1.awk data/07_full.txt
+./07_2.awk data/07_full.txt
 echo
