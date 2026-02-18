@@ -151,6 +151,7 @@ function execute_program(program, inputs, state,
         
         if (opcode == OPCODE["HALT"]) {
 
+            print "HALTED!"
             state["halted"] = 1
             return
 
