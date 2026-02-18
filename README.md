@@ -25,3 +25,12 @@ leetcode aspirations.
 - [Day 7](https://adventofcode.com/2019/day/7) - [part 1](07_1.awk), [part 2](07_2.awk)
 
 [The current stage of the IntCode virtual machine is in [`intcode.awk`](intcode.awk).]
+
+### How to
+
+To be able to run all the code (particularly, to be able to fetch puzzle inputs
+automatically), you should put a file `SESSION` containing your session cookie
+ID in the root of this project. On macOS, you can get it by logging to
+adventofcode.com in Safari, and then going to `Develop` `->` `Web Inspector`
+`->` `Storage` `->` `Cookies` and copy pasting the `Value` content into the
+`SESSION` file. The process in other browsers will be similar.
