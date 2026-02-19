@@ -1,15 +1,17 @@
 BEGIN {
-    OPCODE["ADD"]  = 1;  OPCODE[1]  = "ADD"
-    OPCODE["MULT"] = 2;  OPCODE[2]  = "MULT"
-    OPCODE["INP"]  = 3;  OPCODE[3]  = "INP"
-    OPCODE["OUTP"] = 4;  OPCODE[4]  = "OUTP"
-    OPCODE["JMPT"] = 5;  OPCODE[5]  = "JMPT"
-    OPCODE["JMPF"] = 6;  OPCODE[6]  = "JMPF"
-    OPCODE["LT"]   = 7;  OPCODE[7]  = "LT"
-    OPCODE["EQ"]   = 8;  OPCODE[8]  = "EQ"
-    OPCODE["BASE"] = 9;  OPCODE[9]  = "BASE"
-    OPCODE["HALT"] = 99; OPCODE[99] = "HALT"
+    # assign symbolic name to each opcode value
+    OPCODE["ADD"]  = 1
+    OPCODE["MULT"] = 2
+    OPCODE["INP"]  = 3
+    OPCODE["OUTP"] = 4
+    OPCODE["JMPT"] = 5
+    OPCODE["JMPF"] = 6
+    OPCODE["LT"]   = 7
+    OPCODE["EQ"]   = 8
+    OPCODE["BASE"] = 9
+    OPCODE["HALT"] = 99
 
+    # assign the number of arguments expected by each instruction
     ARITY[OPCODE["ADD"]]  = 3
     ARITY[OPCODE["MULT"]] = 3
     ARITY[OPCODE["INP"]]  = 1
@@ -21,10 +23,27 @@ BEGIN {
     ARITY[OPCODE["BASE"]] = 1
     ARITY[OPCODE["HALT"]] = 0
 
+    # assign name to each argument mode type
     MODE["ADDR"] = 0
     MODE["VAL"] = 1
     MODE["REL"] = 2
 
+    # reverse mapping of opcode names to improve readability of logs
+    OPCODE[1]  = "ADD"
+    OPCODE[2]  = "MULT"
+    OPCODE[3]  = "INP"
+    OPCODE[4]  = "OUTP"
+    OPCODE[5]  = "JMPT"
+    OPCODE[6]  = "JMPF"
+    OPCODE[7]  = "LT"
+    OPCODE[8]  = "EQ"
+    OPCODE[9]  = "BASE"
+    OPCODE[99] = "HALT"
+
+    # reverse mapping of argument mode names to improve readability of logs
+    MODE[0] = "ADDR"
+    MODE[1] = "VAL"
+    MODE[2] = "REL"
 }
 
 # Parse the next instruction and its operands starting from the given pointer
@@ -110,10 +129,10 @@ function parse_instruction(pointer, program, parsed, args, modes, base,
 
     if (DEBUG) {
         print "\nParsed instruction data:"
-        printf("- opcode: %d (%s)\n", parsed["opcode"], OPCODE[parsed["opcode"]])
+        printf("- opcode: %d/%s\n", parsed["opcode"], OPCODE[parsed["opcode"]])
         printf("- arguments: ")
         for (i = 0; i < length(args); i++) {
-            printf("(value %d, mode %d) ", args[i], modes[i])
+            printf("(value %d, mode %d/%s) ", args[i], modes[i], MODE[modes[i]])
         }
         printf("\n- updated pointer: %d", parsed["pointer"])
         printf("\n- relative base: %d\n", base)
