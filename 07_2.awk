@@ -30,9 +30,9 @@ function reset_states() {
     inputs_e[0] = phases[e]
 }
 
-function run_amplifier(program, inputs, signal, state, i) {
+function run_amplifier(program, inputs, signal, state, execution) {
     inputs[length(inputs)] = int(signal)
-    execute_program(program, inputs, state)
+    execute_program(program, inputs, state, execution)
 }
 
 END {
@@ -48,11 +48,11 @@ END {
     reset_states()
 
     while (state_e["halted"] != 1) {
-        run_amplifier(program_a, inputs_a, state_e["output"], state_a)
-        run_amplifier(program_b, inputs_b, state_a["output"], state_b)
-        run_amplifier(program_c, inputs_c, state_b["output"], state_c)
-        run_amplifier(program_d, inputs_d, state_c["output"], state_d)
-        run_amplifier(program_e, inputs_e, state_d["output"], state_e)
+        run_amplifier(program_a, inputs_a, state_e["output"], state_a, "pause")
+        run_amplifier(program_b, inputs_b, state_a["output"], state_b, "pause")
+        run_amplifier(program_c, inputs_c, state_b["output"], state_c, "pause")
+        run_amplifier(program_d, inputs_d, state_c["output"], state_d, "pause")
+        run_amplifier(program_e, inputs_e, state_d["output"], state_e, "pause")
     }
 
     if (state_e["output"] > maximum) {
