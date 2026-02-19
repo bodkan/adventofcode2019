@@ -44,3 +44,8 @@ echo -e "Day ${day}\n======"
 ./${day}_1.awk -v W=25 -v H=6 data/${day}.txt
 ./${day}_2.awk -v W=25 -v H=6 data/${day}.txt
 echo
+
+day=$(printf %02d 9)
+echo -e "Day ${day}\n======"
+./${day}_1.awk data/${day}.txt
+echo
