@@ -27,35 +27,13 @@ function print_map(map, ___, i, j) {
 
         print ""
     }
-
-    print ""
 }
-
-function print_line(coords, counts, x1, y1, x2, y2, ___, i, n) {
-    printf("Asteroids along %d,%d-%d,%d:\n", x1, y1, x2, y2)
-
-    n = counts[x1, y1, x2, y2] + 0
-
-    if (n == 0) {
-        print "NONE"
-        return
-    }
-
-    for (i = 0; i < n; i++) {
-        print coords[x1, y1, x2, y2, i, "x"], coords[x1, y1, x2, y2, i, "y"]
-    }
-}
-
 
 # Compute the line between two given points (using a DDA integer-based
 # algorithm modified to handle non-diagonal lines) and collect the number
 # and coordinates of asteroids intersected by it
-function traverse_line(x1, y1, x2, y2, coords, counts, ___, dx, dy, step, i) {
-    # avoid duplicate processing
-    if (done[x1, y1, x2, y2])
-        return
-
-    done[x1, y1, x2, y2] = 1
+function traverse_line(x1, y1, x2, y2, visits, ___, dx, dy, step, i, n, line) {
+    if (x1 == x2 && y1 == y2) return
 
     dx = x2 - x1
     dy = y2 - y1
@@ -81,47 +59,76 @@ function traverse_line(x1, y1, x2, y2, coords, counts, ___, dx, dy, step, i) {
 
     if (DEBUG) printf("Asteroids along (%d,%d)-(%d,%d):\n", x1, y1, x2, y2)
 
-    for (i = 0; i <= step; i++) {
+    n = 0
+    for (i = 0; i < step; i++) {
+        # increment first to avoid counting the starting asteroid
+        x += dx
+        y += dy
+        # if we already visited a coordinate along this line, we can
+        # safely discard the rest of it
+        if ((x "," y) in visits) {
+            if (DEBUG) print x, y, "SKIPPING ALREADY VISITED"
+            break
+        } else {
+            line[x "," y] = 1
+        }
+
         if (is_integer(x) && is_integer(y)) {
             if (map[x, y] == "#") {
-                n = counts[x1, y1, x2, y2] + 0
-                if (DEBUG) print x, y, "HIT", n
-                coords[x1, y1, x2, y2, n, "x"] = x
-                coords[x1, y1, x2, y2, n, "y"] = y
-                counts[x1, y1, x2, y2]++
+                if (DEBUG) print x, y, "HIT"
+                n += 1
             } else {
                 if (DEBUG) print x, y, "NO HIT"
             }
         }
-        x += dx
-        y += dy
+    }
+    if (DEBUG) printf("Total hits: %d\n", n)
+
+    if (n > 0) {
+        for (i in line) visits[i] = 1
+        return 1
+    } else {
+        return 0
     }
 }
 
-# Traverse the asteroid map in all directions, collecting asteroids
-# intersected by each line
-function traverse_all(map, coords, counts, ___, i, j) {
+function count_around(map, x, y, ___, i, n, visits) {
+    print "\nCounts for", x, y, "\n==="
+    print "Top boundary"
+    n = 0
     for (i = 0; i < N; i++) {
-        for (j = 0; j < N; j++) {
-            traverse_line(i, 0,     0,     j,     coords, counts, done) # top -> left edge
-            traverse_line(i, 0,     j,     N - 1, coords, counts, done) # top -> bottom edge
-            traverse_line(i, 0,     N - 1, j,     coords, counts, done) # top -> right edge
-
-            traverse_line(0, i,     j,     N - 1, coords, counts, done) # left -> bottom edge
-            traverse_line(0, i,     N - 1, j,     coords, counts, done) # left -> right edge
-
-            traverse_line(i, N - 1, N - 1, j,     coords, counts, done) # bottom -> right edge
-        }
+        n += traverse_line(x, y, i, 0, visits) # look towards upper boundary
     }
+    printf("Top boundary count: %d\n", n)
+
+    print "Left boundary"
+    n = 0
+    for (i = 0; i < N; i++) {
+        n += traverse_line(x, y, 0, i, visits) # look towards left boundary
+    }
+    printf("Left boundary count: %d\n", n)
+
+    print "Bottom boundary"
+    n = 0
+    for (i = 0; i < N; i++) {
+        n += traverse_line(x, y, i, N - 1, visits) # look towards bottom boundary
+    }
+    printf("Bottom boundary count: %d\n", n)
+
+    print "Right boundary"
+    n = 0
+    for (i = 0; i < N; i++) {
+        n += traverse_line(x, y, N - 1, i, visits) # look towards bottom boundary
+    }
+    printf("Right boundary count: %d\n", n)
 }
 
-function max(a, b) {
-    return (a > b) ? a : b
-}
-
-function min(a, b) {
-    return (a < b) ? a : b
-}
+function scan_map(map, counts, ___, i, j) {
+    for (x = 0; x < N; x++) {
+        for (y = 0; y < N; y++) {
+            if (map[x, y] == "#") {
+                counts[x, y] = 1 + count_around(map, x, y)
+            }
 
 function cast_ray(x1, y1, x2, y2, intersect,
                   ___,
@@ -193,6 +200,7 @@ END {
     N = NR
 
     print_map(map)
+    count_around(map, 3, 4)
 
 #   traverse_all(map, coords, counts)
 
@@ -206,18 +214,10 @@ END {
 
 #   print "==="
 
-    cast_ray(3, 4, 1, 2)
-    print "==="
-    cast_ray(1, 2, 3, 4)
-    print "==="
-    cast_ray(2, 2, 1, 0)
-    print "==="
-    cast_ray(1, 3, 4, 3)
-    print "==="
-    cast_ray(0, 0, 0, 0)
-    print "==="
-    cast_ray(2, 2, 0, 4)
-    print "==="
-    cast_ray(2, 2, 4, 4)
-    print "==="
+#   print "==="
+#   cast_ray(3, 4, 3, 3, ray)
+#   print_line(coords, counts, ray["x1"], ray["y1"], ray["x2"], ray["y2"])
+#   print "==="
+#   cast_ray(1, 2, 4, 4, ray)
+#   print_line(coords, counts, ray["x1"], ray["y1"], ray["x2"], ray["y2"])
 }
