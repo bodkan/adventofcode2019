@@ -125,8 +125,7 @@ function min(a, b) {
 
 function intersect_edge(x1, y1, x2, y2,
                         ___,
-                        dx, dy, dir_x, dir_y, tfirst_x, tlast_x, tfirst_y, tlast_y,
-                        t1_x, t1_y, t2_x, t2_y, tnear, tfar) {
+                        dx, dy, t1_x, t1_y, t2_x, t2_y, tnear, tfar) {
     printf("Tracing ray from (%d,%d)->(%d,%d)\n", x1, y1, x2, y2)
 
     dx = x2 - x1
@@ -135,21 +134,28 @@ function intersect_edge(x1, y1, x2, y2,
 
     # compute where along the given line lies its intersection with the x and
     # y axis boundaries of the square map (separately for each axis)
-    t1_x = (0 - x1) / dx;     t1_y = (0 - y1) / dy
-    t2_x = (N - 1 - x1) / dx; t2_y = (N - 1 - y1) / dy
+    t1_x = (0 - x1) / dx
+    t1_y = (0 - y1) / dy
+    t2_x = (N - 1 - x1) / dx
+    t2_y = (N - 1 - y1) / dy
     print "t1:", t1_x, t1_y
     print "t2:", t2_x, t2_y
 
-    # find the latest of the entrance points and the earliest of the exit points
-    tnear = max(t1_x, t1_y); tfar = min(t2_x, t2_y)
+    # find absolute entry point along both x and y axes
+    tmin_x = min(t1_x, t2_x)
+    tmin_y = min(t1_y, t2_y)
+    # find absolute exit point along both x and y axes
+    tmax_x = max(t1_x, t2_x)
+    tmax_y = max(t1_y, t2_y)
+    print "tmin:", tmin_x, tmin_y
+    print "tmax:", tmax_x, tmax_y
+
+    # compute the latest time the line entered the boundary along all axes
+    tnear = max(tmin_x, tmin_y)
+    # compute the earliest time the line left the boundary along all axes
+    tfar = min(tmax_x, tmax_y)
     print "tnear:", tnear
     print "tfar:", tfar
-
-    if (tnear > tfar) {
-        tmp = tnear
-        tnear = tfar
-        tfar = tmp
-    }
 
     # the line only intersects the map if it leaves only after it entered
     # (which will always be true in our case, but isn't generally true)
@@ -189,14 +195,10 @@ END {
 
 #   print "==="
 
-    intersect_edge(2, 0, 3, 1)
-    print "==="
-    intersect_edge(0, 0, 3, 3)
-    print "==="
-    intersect_edge(4, 0, 5, 1)
-    print "==="
-    intersect_edge(5, 0, 6, 1)
-    print "==="
     intersect_edge(3, 4, 1, 2)
+    print "==="
+    intersect_edge(1, 2, 3, 4)
+    print "==="
+    intersect_edge(2, 2, 1, 0)
     print "==="
 }
