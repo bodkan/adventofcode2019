@@ -123,7 +123,7 @@ function min(a, b) {
     return (a < b) ? a : b
 }
 
-function intersect_edge(x1, y1, x2, y2,
+function intersect_edge(x1, y1, x2, y2, intersect,
                         ___,
                         dx, dy, t1_x, t1_y, t2_x, t2_y, tnear, tfar) {
     printf("Tracing ray from (%d,%d)->(%d,%d)\n", x1, y1, x2, y2)
@@ -160,10 +160,14 @@ function intersect_edge(x1, y1, x2, y2,
     # the line only intersects the map if it leaves only after it entered
     # (which will always be true in our case, but isn't generally true)
     if (tfar >= max(tnear, 0)) {
-        print "NEAR:", x1 + tnear * dx, y1 + tnear * dy
-        print "FAR:", x1 + tfar * dx, y1 + tfar * dy
+        intersect["x1"] = x1 + tnear * dx
+        intersect["y1"] = y1 + tnear * dy
+        intersect["x2"] = x1 + tfar * dx
+        intersect["y2"] = y1 + tfar * dy
+        print "NEAR:", intersect["x1"], intersect["y1"]
+        print "FAR:", intersect["x2"], intersect["y2"]
     } else {
-        print "NO INTERSECT"
+        intersect = "NONE"
     }
 
 }
@@ -200,5 +204,7 @@ END {
     intersect_edge(1, 2, 3, 4)
     print "==="
     intersect_edge(2, 2, 1, 0)
+    print "==="
+    intersect_edge(0, 0, 0, 0)
     print "==="
 }
