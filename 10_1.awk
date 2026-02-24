@@ -123,53 +123,60 @@ function min(a, b) {
     return (a < b) ? a : b
 }
 
-function intersect_edge(x1, y1, x2, y2, intersect,
-                        ___,
-                        dx, dy, t1_x, t1_y, t2_x, t2_y, tnear, tfar) {
+function cast_ray(x1, y1, x2, y2, intersect,
+                  ___,
+                  dx, dy, t1_x, t1_y, t2_x, t2_y,
+                  tmin_x, tmin_y, tmax_x, tmax_y, tnear, tfar) {
     printf("Tracing ray from (%d,%d)->(%d,%d)\n", x1, y1, x2, y2)
 
-    dx = x2 - x1
-    dy = y2 - y1
-    print "dir:", dx, dy
+    dx = x2 - x1; dy = y2 - y1
 
-    # compute where along the given line lies its intersection with the x and
-    # y axis boundaries of the square map (separately for each axis)
-    t1_x = (0 - x1) / dx
-    t1_y = (0 - y1) / dy
-    t2_x = (N - 1 - x1) / dx
-    t2_y = (N - 1 - y1) / dy
-    print "t1:", t1_x, t1_y
-    print "t2:", t2_x, t2_y
-
-    # find absolute entry point along both x and y axes
-    tmin_x = min(t1_x, t2_x)
-    tmin_y = min(t1_y, t2_y)
-    # find absolute exit point along both x and y axes
-    tmax_x = max(t1_x, t2_x)
-    tmax_y = max(t1_y, t2_y)
-    print "tmin:", tmin_x, tmin_y
-    print "tmax:", tmax_x, tmax_y
-
-    # compute the latest time the line entered the boundary along all axes
-    tnear = max(tmin_x, tmin_y)
-    # compute the earliest time the line left the boundary along all axes
-    tfar = min(tmax_x, tmax_y)
-    print "tnear:", tnear
-    print "tfar:", tfar
-
-    # the line only intersects the map if it leaves only after it entered
-    # (which will always be true in our case, but isn't generally true)
-    if (tfar >= max(tnear, 0)) {
-        intersect["x1"] = x1 + tnear * dx
-        intersect["y1"] = y1 + tnear * dy
-        intersect["x2"] = x1 + tfar * dx
-        intersect["y2"] = y1 + tfar * dy
-        print "NEAR:", intersect["x1"], intersect["y1"]
-        print "FAR:", intersect["x2"], intersect["y2"]
+    if (dx == 0 && dy == 0) {
+        intersect[0] = "NONE"
+    } else if (dx == 0) {
+        intersect["x1"] = x1
+        intersect["y1"] = 0
+        intersect["x2"] = x1
+        intersect["y2"] = N - 1
+    } else if (dy == 0) {
+        intersect["x1"] = 0
+        intersect["y1"] = y1
+        intersect["x2"] = N - 1
+        intersect["y2"] = y1
     } else {
-        intersect = "NONE"
+        # compute where along the given line lies its intersection with the x and
+        # y axis boundaries of the square map (separately for each axis)
+        t1_x = (0 - x1) / dx;     t1_y = (0 - y1) / dy
+        t2_x = (N - 1 - x1) / dx; t2_y = (N - 1 - y1) / dy
+
+        # find absolute entry point along both x and y axes
+        tmin_x = min(t1_x, t2_x)
+        tmin_y = min(t1_y, t2_y)
+        # find absolute exit point along both x and y axes
+        tmax_x = max(t1_x, t2_x)
+        tmax_y = max(t1_y, t2_y)
+
+        # compute the latest time the line entered the boundary along all axes
+        tnear = max(tmin_x, tmin_y)
+        # compute the earliest time the line left the boundary along all axes
+        tfar = min(tmax_x, tmax_y)
+
+        # the line only intersects the map if it leaves only after it entered
+        # (which will always be true in our case, but isn't generally true)
+        if (tfar >= max(tnear, 0)) {
+            intersect["x1"] = x1 + tnear * dx; intersect["y1"] = y1 + tnear * dy
+            intersect["x2"] = x1 + tfar * dx;  intersect["y2"] = y1 + tfar * dy
+        } else {
+            intersect[0] = "NONE"
+        }
     }
 
+    if (intersect[0] == "NONE") {
+        print "NO INTERSECT"
+    } else {
+        print "NEAR:", intersect["x1"], intersect["y1"]
+        print "FAR:", intersect["x2"], intersect["y2"]
+    }
 }
 
 BEGIN {
@@ -199,12 +206,18 @@ END {
 
 #   print "==="
 
-    intersect_edge(3, 4, 1, 2)
+    cast_ray(3, 4, 1, 2)
     print "==="
-    intersect_edge(1, 2, 3, 4)
+    cast_ray(1, 2, 3, 4)
     print "==="
-    intersect_edge(2, 2, 1, 0)
+    cast_ray(2, 2, 1, 0)
     print "==="
-    intersect_edge(0, 0, 0, 0)
+    cast_ray(1, 3, 4, 3)
+    print "==="
+    cast_ray(0, 0, 0, 0)
+    print "==="
+    cast_ray(2, 2, 0, 4)
+    print "==="
+    cast_ray(2, 2, 4, 4)
     print "==="
 }
