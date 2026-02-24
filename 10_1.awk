@@ -47,8 +47,9 @@ function print_line(coords, counts, x1, y1, x2, y2, ___, i, n) {
 }
 
 
-# Compute the line between two given points using a DDA integer-based
-# algorithm modified to handle non-diagonal lines
+# Compute the line between two given points (using a DDA integer-based
+# algorithm modified to handle non-diagonal lines) and collect the number
+# and coordinates of asteroids intersected by it
 function traverse_line(x1, y1, x2, y2, coords, counts, ___, dx, dy, step, i) {
     # avoid duplicate processing
     if (done[x1, y1, x2, y2])
@@ -97,6 +98,8 @@ function traverse_line(x1, y1, x2, y2, coords, counts, ___, dx, dy, step, i) {
     }
 }
 
+# Traverse the asteroid map in all directions, collecting asteroids
+# intersected by each line
 function traverse_all(map, coords, counts, ___, i, j) {
     for (i = 0; i < N; i++) {
         for (j = 0; j < N; j++) {
@@ -110,6 +113,53 @@ function traverse_all(map, coords, counts, ___, i, j) {
             traverse_line(i, N - 1, N - 1, j,     coords, counts, done) # bottom -> right edge
         }
     }
+}
+
+function max(a, b) {
+    return (a > b) ? a : b
+}
+
+function min(a, b) {
+    return (a < b) ? a : b
+}
+
+function intersect_edge(x1, y1, x2, y2,
+                        ___,
+                        dx, dy, dir_x, dir_y, tfirst_x, tlast_x, tfirst_y, tlast_y,
+                        t1_x, t1_y, t2_x, t2_y, tnear, tfar) {
+    printf("Tracing ray from (%d,%d)->(%d,%d)\n", x1, y1, x2, y2)
+
+    dx = x2 - x1
+    dy = y2 - y1
+    print "dir:", dx, dy
+
+    # compute where along the given line lies its intersection with the x and
+    # y axis boundaries of the square map (separately for each axis)
+    t1_x = (0 - x1) / dx;     t1_y = (0 - y1) / dy
+    t2_x = (N - 1 - x1) / dx; t2_y = (N - 1 - y1) / dy
+    print "t1:", t1_x, t1_y
+    print "t2:", t2_x, t2_y
+
+    # find the latest of the entrance points and the earliest of the exit points
+    tnear = max(t1_x, t1_y); tfar = min(t2_x, t2_y)
+    print "tnear:", tnear
+    print "tfar:", tfar
+
+    if (tnear > tfar) {
+        tmp = tnear
+        tnear = tfar
+        tfar = tmp
+    }
+
+    # the line only intersects the map if it leaves only after it entered
+    # (which will always be true in our case, but isn't generally true)
+    if (tfar >= max(tnear, 0)) {
+        print "NEAR:", x1 + tnear * dx, y1 + tnear * dy
+        print "FAR:", x1 + tfar * dx, y1 + tfar * dy
+    } else {
+        print "NO INTERSECT"
+    }
+
 }
 
 BEGIN {
@@ -127,9 +177,26 @@ END {
 
     print_map(map)
 
-    traverse_all(map, coords, counts)
+#   traverse_all(map, coords, counts)
 
-    print_line(coords, counts, 0, 0, 4, 4)
-    print_line(coords, counts, 0, 4, 4, 0)
-    print_line(coords, counts, 0, 2, 4, 2)
+#   print "==="
+
+#   print_line(coords, counts, 0, 0, 4, 4)
+#   print_line(coords, counts, 0, 4, 4, 0)
+#   print_line(coords, counts, 0, 2, 4, 2)
+#   print_line(coords, counts, 4, 4, 4, 4)
+#   print_line(coords, counts, 0, 0, 0, 0)
+
+#   print "==="
+
+    intersect_edge(2, 0, 3, 1)
+    print "==="
+    intersect_edge(0, 0, 3, 3)
+    print "==="
+    intersect_edge(4, 0, 5, 1)
+    print "==="
+    intersect_edge(5, 0, 6, 1)
+    print "==="
+    intersect_edge(3, 4, 1, 2)
+    print "==="
 }
