@@ -129,6 +129,17 @@ function scan_map(map, counts, ___, i, j) {
             if (map[x, y] == "#") {
                 counts[x, y] = 1 + count_around(map, x, y)
             }
+        }
+    }
+}
+
+function min(a, b) {
+    return a < b ? a : b
+}
+
+function max(a, b) {
+    return a > b ? a : b
+}
 
 function cast_ray(x1, y1, x2, y2, intersect,
                   ___,
@@ -200,7 +211,7 @@ END {
     N = NR
 
     print_map(map)
-    count_around(map, 3, 4)
+#   count_around(map, 3, 4)
 
 #   traverse_all(map, coords, counts)
 
@@ -214,10 +225,10 @@ END {
 
 #   print "==="
 
-#   print "==="
-#   cast_ray(3, 4, 3, 3, ray)
-#   print_line(coords, counts, ray["x1"], ray["y1"], ray["x2"], ray["y2"])
-#   print "==="
-#   cast_ray(1, 2, 4, 4, ray)
-#   print_line(coords, counts, ray["x1"], ray["y1"], ray["x2"], ray["y2"])
+    # FIND ENDPOINTS OF A RAY CAST FROM AN ASTEROID IN BOTH DIRECTIONS
+    # (WELL, ONE DIRECTION, ACTUALLY)
+    cast_ray(3, 2, 2, 2, ray)
+    # THEN TRAVERSE THAT LINE AND COUNT ASTEROIDS ON IT
+    traverse_line(ray["x1"], ray["y1"], ray["x2"], ray["y2"])
+    # I ACTUALLY WANT TO FIND IF THERE'S AT LEAST ONE ASTEROID EITHER WAY?
 }
