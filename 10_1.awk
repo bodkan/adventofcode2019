@@ -222,7 +222,20 @@ function cast_ray(x1, y1, x2, y2, intersect,
     }
 }
 
-function look_towards(x1, y1, x2, y2, done, ___, dx, dy, step, i, n) {
+function look_around(map, x, y, ___, i, j) {
+    for (i = 0; i < N; i++) {
+        delete done
+        look_towards(map, x, y, i,     0,     done) # top
+        delete done
+        look_towards(map, x, y, i,     N - 1, done) # bottom
+        delete done
+        look_towards(map, x, y, 0,     i,     done) # left
+        delete done
+        look_towards(map, x, y, N - 1, i,     done) # right
+    }
+}
+
+function look_towards(map, x1, y1, x2, y2, done, ___, dx, dy, step, i, n) {
     if (DEBUG) printf("===\nLooking from (%d,%d) towards (%d,%d):\n", x1, y1, x2, y2)
 
     # avoid duplicate processing
@@ -233,10 +246,10 @@ function look_towards(x1, y1, x2, y2, done, ___, dx, dy, step, i, n) {
         done[x1, y1, x2, y2] = 1
     }
 
-#    if (x1 == x2 && y1 == y2) {
-#        print "Skipping this singular point..."
-#        return
-#    }
+    if (x1 == x2 && y1 == y2) {
+        print "Skipping the starting point itself..."
+        return
+    }
 
     dx = x2 - x1
     dy = y2 - y1
@@ -260,10 +273,11 @@ function look_towards(x1, y1, x2, y2, done, ___, dx, dy, step, i, n) {
     x = x1
     y = y1
 
-    for (i = 0; i < step; i++) {
+    for (i = 1; i <= step; i++) {
         # increment first in order to avoid counting the starting asteroid
-        x += dx
-        y += dy
+        x = x1 + i * dx
+        y = y1 + i * dy
+
         if (is_integer(x) && is_integer(y)) {
             if (map[x, y] == "#") {
                 if (DEBUG) print x, y, "HIT", n
@@ -292,7 +306,7 @@ END {
 
     print_map(map)
 
-    traverse_all(map, coords, counts)
+#    traverse_all(map, coords, counts)
 
 #   print_line(coords, counts, 0, 0, 4, 4)
 #   print_line(coords, counts, 0, 4, 4, 0)
@@ -302,9 +316,9 @@ END {
 
 #   print "==="
 
-    cast_ray(4, 3, 4, 0, ray)
-    print_line(coords, counts, ray["x1"], ray["y1"], ray["x2"], ray["y2"])
-    print_line(coords, counts, ray["x2"], ray["y2"], ray["x1"], ray["y1"])
-    print look_towards(4, 3, 4, 0, done)
-    print look_towards(4, 3, 4, 4, done)
+#   cast_ray(4, 3, 4, 0, ray)
+#   print_line(coords, counts, ray["x1"], ray["y1"], ray["x2"], ray["y2"])
+#   print_line(coords, counts, ray["x2"], ray["y2"], ray["x1"], ray["y1"])
+    print look_around(map, 1, 2, done)
+    #for (xyz in done) print xyz
 }
