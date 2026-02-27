@@ -1,27 +1,23 @@
 #! /usr/bin/awk -f
 
-function abs(i) {
-    return (i >= 0) ? i : -i
-}
-
-function is_integer(i) {
-    return i % 1 == 0
+BEGIN {
+    FS = ""
 }
 
 function print_map(map, ___, i, j) {
     # print column numbers first
     printf("  ")
-    for (i = 0; i < N; i++) printf("%d", i % N)
+    for (i = 0; i < NR; i++) printf("%d", i % NR)
     printf("\n +")
-    for (i = 0; i < N; i++) printf("-", i % N)
+    for (i = 0; i < NR; i++) printf("-", i % NR)
     print ""
 
-    for (j = 0; j < N; j++) {
+    for (j = 0; j < NR; j++) {
         # print the current row number
         printf("%d|", j)
 
         # then print the contents of that row
-        for (i = 0; i < N; i++) {
+        for (i = 0; i < NR; i++) {
             printf("%s", map[i, j])
         }
 
@@ -29,86 +25,10 @@ function print_map(map, ___, i, j) {
     }
 }
 
-function look_towards(map, xfrom, yfrom, xto, yto, reachable, visits, ___, dx, dy, step, i, hit) {
-    if (DEBUG) printf("Looking from (%d,%d) to (%d,%d) ", xfrom, yfrom, xto, yto)
-
-    if (xfrom == xto && yfrom == yto) {
-        if (DEBUG) print "Skipping the starting point..."
-        return
-    }
-
-    dx = xto - xfrom
-    dy = yto - yfrom
-
-    if (dx == 0 && dy > 0) {
-        # vertical line
-        step = abs(dy)
-    } else if (dy == 0 && dx > 0) {
-        # horizontal line
-        step = abs(dx)
-    } else if (dx == 0 && dy == 0) {
-        # corners
-        step = 0.001
-    } else {
-        # diagonals
-        step = abs(dx) > abs(dy) ? abs(dx) : abs(dy)
-    }
-
-    dx = dx / step
-    dy = dy / step
-    x = xfrom
-    y = yfrom
-
-    # has an asteroid been already reached?
-    hit = 0
-
-    for (i = 1; i <= step; i++) {
-        # increment first in order to avoid counting the starting asteroid
-        x = xfrom + i * dx
-        y = yfrom + i * dy
-
-        if (is_integer(x) && is_integer(y)) {
-            visits[x, y] = 1
-            if (map[x, y] == "#") {
-                if (DEBUG) printf("| HIT (%d,%d)%s", x, y, (hit) ? " [ignore]" : " ")
-
-                if (!hit) {
-                    reachable[x, y] = 1
-                    hit = 1
-                }
-            } else {
-                if (DEBUG) printf("| NO HIT (%d,%d) ", x, y)
-            }
-        }
-    }
-
-    if (DEBUG) print ""
-}
-
-# Count asteroids reachable from all possible candidate asteroids
-function scan_all(map, counts, ___, i, j) {
-    for (i = 0; i < N; i++) {
-        for (j = 0; j < N; j++) {
-            counts[i, j] = map[i, j] == "#" ? look_around(map, i, j) : " "
-        }
-    }
-}
-
-# Count reachable asteroids visible from the asteroid at (x, y)
-function look_around(map, x, y, ___, i, j, reachable, visits) {
-    for (i = 0; i < N; i++) {
-        for (j = 0; j < N; j++) {
-            if (map[i, j] == "#") {
-                look_towards(map, x, y, i, j, reachable, visits)
-            }
-        }
-    }
-    return length(reachable)
-}
-
+# Find the maximum number of visible asteroids across all candidates
 function find_optimal(counts) {
-    for (i = 0; i < N; i++) {
-        for (j = 0; j < N; j++) {
+    for (i = 0; i < NR; i++) {
+        for (j = 0; j < NR; j++) {
             if (counts[i, j] > maximum) {
                 maximum = counts[i, j]
             }
@@ -117,8 +37,29 @@ function find_optimal(counts) {
     return maximum
 }
 
-BEGIN {
-    FS = ""
+# Count asteroids reachable from all possible candidate asteroids
+function count_all(map, counts, ___, i, j) {
+    for (i = 0; i < NR; i++) {
+        for (j = 0; j < NR; j++) {
+            if (map[i, j] == "#") {
+                counts[i, j] = count_one(map, i, j)
+            }
+        }
+    }
+}
+
+# Count asteroids visible unobstructed from a given asteroid
+function count_one(map, x, y, ___, i, j, angles, alpha) {
+    for (i = 0; i < NR; i++) {
+        for (j = 0; j < NR; j++) {
+            if (x == i && y == j) continue
+            if (map[i, j] == "#") {
+                alpha = atan2(y - j, x - i)
+                angles[alpha] += 1
+            }
+        }
+    }
+    return length(angles)
 }
 
 {
@@ -128,12 +69,6 @@ BEGIN {
 }
 
 END {
-    N = NR
-
-    if (DEBUG) print_map(map)
-
-    scan_all(map, counts)
-    #print_map(counts)
-
+    count_all(map, counts)
     print "Part 1:", find_optimal(counts)
 }
