@@ -17,7 +17,7 @@ function print_map(map, ___, i, j) {
         printf("%d|", j)
 
         # then print the contents of that row
-        for (i = 0; i < NR; i++) {
+        for (i = 0; i < NF; i++) {
             printf("%s", map[i, j])
         }
 
@@ -27,7 +27,7 @@ function print_map(map, ___, i, j) {
 
 # Find the maximum number of visible asteroids across all candidates
 function find_optimal(counts) {
-    for (i = 0; i < NR; i++) {
+    for (i = 0; i < NF; i++) {
         for (j = 0; j < NR; j++) {
             if (counts[i, j] > maximum) {
                 maximum = counts[i, j]
@@ -39,7 +39,7 @@ function find_optimal(counts) {
 
 # Count asteroids reachable from all possible candidate asteroids
 function count_all(map, counts, ___, i, j) {
-    for (i = 0; i < NR; i++) {
+    for (i = 0; i < NF; i++) {
         for (j = 0; j < NR; j++) {
             if (map[i, j] == "#") {
                 counts[i, j] = count_one(map, i, j)
@@ -50,7 +50,7 @@ function count_all(map, counts, ___, i, j) {
 
 # Count asteroids visible unobstructed from a given asteroid
 function count_one(map, x, y, ___, i, j, angles, alpha) {
-    for (i = 0; i < NR; i++) {
+    for (i = 0; i < NF; i++) {
         for (j = 0; j < NR; j++) {
             if (x == i && y == j) continue
             if (map[i, j] == "#") {
