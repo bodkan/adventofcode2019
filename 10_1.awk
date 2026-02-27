@@ -26,15 +26,16 @@ function print_map(map, ___, i, j) {
 }
 
 # Find the maximum number of visible asteroids across all candidates
-function find_optimal(counts) {
+function find_optimal(counts, result, ___, i, j) {
     for (i = 0; i < NF; i++) {
         for (j = 0; j < NR; j++) {
-            if (counts[i, j] > maximum) {
-                maximum = counts[i, j]
+            if (counts[i, j] > result["maximum"]) {
+                result["maximum"] = counts[i, j]
+                result["i"] = i
+                result["j"] = j
             }
         }
     }
-    return maximum
 }
 
 # Count asteroids reachable from all possible candidate asteroids
@@ -70,5 +71,6 @@ function count_one(map, x, y, ___, i, j, angles, alpha) {
 
 END {
     count_all(map, counts)
-    print "Part 1:", find_optimal(counts)
+    find_optimal(counts, result)
+    print "Part 1:", result["maximum"], result["i"], result["j"]
 }
