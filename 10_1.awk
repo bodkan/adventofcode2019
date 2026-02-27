@@ -1,13 +1,5 @@
 #! /usr/bin/awk -f
 
-function min(a, b) {
-    return a < b ? a : b
-}
-
-function max(a, b) {
-    return a > b ? a : b
-}
-
 function abs(i) {
     return (i >= 0) ? i : -i
 }
@@ -37,37 +29,16 @@ function print_map(map, ___, i, j) {
     }
 }
 
-function look_around(map, x, y, ___, i, j) {
-    for (i = 0; i < N; i++) {
-        delete done
-        look_towards(map, x, y, i,     0,     "top", done) # top
-        delete done
-        look_towards(map, x, y, i,     N - 1, "bottom", done) # bottom
-        delete done
-        look_towards(map, x, y, 0,     i,     "left", done) # left
-        delete done
-        look_towards(map, x, y, N - 1, i,     "right", done) # right
-    }
-}
+function look_towards(map, xfrom, yfrom, xto, yto, reachable, visits, ___, dx, dy, step, i, hit) {
+    if (DEBUG) printf("Looking from (%d,%d) to (%d,%d) ", xfrom, yfrom, xto, yto)
 
-function look_towards(map, x1, y1, x2, y2, done, ___, dx, dy, step, i, n) {
-    if (DEBUG) printf("===\nLooking from (%d,%d) towards (%d,%d):\n", x1, y1, x2, y2)
-
-    # avoid duplicate processing
-    if (done[x1, y1, x2, y2]) {
-        if (DEBUG) print "Already passed through this line..."
-        return
-    } else {
-        done[x1, y1, x2, y2] = 1
-    }
-
-    if (x1 == x2 && y1 == y2) {
-        print "Skipping the starting point itself..."
+    if (xfrom == xto && yfrom == yto) {
+        if (DEBUG) print "Skipping the starting point..."
         return
     }
 
-    dx = x2 - x1
-    dy = y2 - y1
+    dx = xto - xfrom
+    dy = yto - yfrom
 
     if (dx == 0 && dy > 0) {
         # vertical line
@@ -85,25 +56,65 @@ function look_towards(map, x1, y1, x2, y2, done, ___, dx, dy, step, i, n) {
 
     dx = dx / step
     dy = dy / step
-    x = x1
-    y = y1
+    x = xfrom
+    y = yfrom
+
+    # has an asteroid been already reached?
+    hit = 0
 
     for (i = 1; i <= step; i++) {
         # increment first in order to avoid counting the starting asteroid
-        x = x1 + i * dx
-        y = y1 + i * dy
+        x = xfrom + i * dx
+        y = yfrom + i * dy
 
         if (is_integer(x) && is_integer(y)) {
+            visits[x, y] = 1
             if (map[x, y] == "#") {
-                if (DEBUG) print x, y, "HIT", n
-                return 1
+                if (DEBUG) printf("| HIT (%d,%d)%s", x, y, (hit) ? " [ignore]" : " ")
+
+                if (!hit) {
+                    reachable[x, y] = 1
+                    hit = 1
+                }
             } else {
-                if (DEBUG) print x, y, "NO HIT"
+                if (DEBUG) printf("| NO HIT (%d,%d) ", x, y)
             }
         }
     }
 
-    return 0
+    if (DEBUG) print ""
+}
+
+# Count asteroids reachable from all possible candidate asteroids
+function scan_all(map, counts, ___, i, j) {
+    for (i = 0; i < N; i++) {
+        for (j = 0; j < N; j++) {
+            counts[i, j] = map[i, j] == "#" ? look_around(map, i, j) : " "
+        }
+    }
+}
+
+# Count reachable asteroids visible from the asteroid at (x, y)
+function look_around(map, x, y, ___, i, j, reachable, visits) {
+    for (i = 0; i < N; i++) {
+        for (j = 0; j < N; j++) {
+            if (map[i, j] == "#") {
+                look_towards(map, x, y, i, j, reachable, visits)
+            }
+        }
+    }
+    return length(reachable)
+}
+
+function find_optimal(counts) {
+    for (i = 0; i < N; i++) {
+        for (j = 0; j < N; j++) {
+            if (counts[i, j] > maximum) {
+                maximum = counts[i, j]
+            }
+        }
+    }
+    return maximum
 }
 
 BEGIN {
@@ -119,21 +130,10 @@ BEGIN {
 END {
     N = NR
 
-    print_map(map)
+    if (DEBUG) print_map(map)
 
-#    traverse_all(map, coords, counts)
+    scan_all(map, counts)
+    #print_map(counts)
 
-#   print_line(coords, counts, 0, 0, 4, 4)
-#   print_line(coords, counts, 0, 4, 4, 0)
-#   print_line(coords, counts, 0, 2, 4, 2)
-#   print_line(coords, counts, 4, 4, 4, 4)
-#   print_line(coords, counts, 0, 0, 0, 0)
-
-#   print "==="
-
-#   cast_ray(4, 3, 4, 0, ray)
-#   print_line(coords, counts, ray["x1"], ray["y1"], ray["x2"], ray["y2"])
-#   print_line(coords, counts, ray["x2"], ray["y2"], ray["x1"], ray["y1"])
-    print look_around(map, 1, 2, done)
-    #for (xyz in done) print xyz
+    print "Part 1:", find_optimal(counts)
 }
