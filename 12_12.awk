@@ -45,10 +45,9 @@ function compute_energy(px, vx) {
         pot[i] = abs(px[i]) + abs(py[i]) + abs(pz[i])
         kin[i] = abs(vx[i]) + abs(vy[i]) + abs(vz[i])
         tot[i] = pot[i] * kin[i]
-        printf("pot: %d\tkin: %d\ttot: %d\n", pot[i], kin[i], tot[i])
         total += tot[i]
     }
-    printf("Sum of total energy: %d\n", total)
+    return total
 }
 
 {
@@ -65,14 +64,9 @@ function compute_energy(px, vx) {
 }
 
 END {
-    print "Step 0:"
-    print_values(px, vx)
-
     for (step = 1; step <= 1000; step++) {
-        print "Step", step ":"
         update_velocity(px, vx)
         update_position(px, vx)
-        print_values(px, vx)
     }
-    compute_energy(px, vx)
+    print "Part 1:", compute_energy(px, vx)
 }
