@@ -14,10 +14,14 @@ BEGIN {
     TURN["left",  1] = "up"
 }
 
-END {
+function paint_hull(initial, hull, start, dim, ___, x, y, dir, inputs, state) {
+    # copy initial program memory and reset the painted hull
+    copy_program(original, program)
+    delete hull
+
     x = 0
     y = 0
-    map[x, y] = 0
+    hull[x "," y] = start
     dir = "up"
 
     for (;;) {
@@ -26,12 +30,12 @@ END {
         delete state["output"]
         while (!("output" in state) && state["halted"] != 1) {
             print "STEP 1"
-            inputs[0] = map[x, y]
+            inputs[0] = hull[x "," y]
             execute_program(program, inputs, state, "pause")
         }
 
-        map[x, y] = state["output"]
-        printf("Painted (%d,%d) with %d\n", x, y, map[x, y])
+        hull[x "," y] = state["output"]
+        printf("Painted (%d,%d) with %d\n", x, y, hull[x "," y])
 
         if (state["halted"] == 1) break
 
@@ -39,7 +43,7 @@ END {
         while (!("output" in state) && state["halted"] != 1) {
             print "STEP 2"
             delete state["output"]
-            inputs[0] = map[x, y]
+            inputs[0] = hull[x "," y]
             execute_program(program, inputs, state, "pause")
         }
 
@@ -54,6 +58,9 @@ END {
 
         print "==="
     }
+}
 
-    print "Part 1:", length(map)
+END {
+    paint_hull(program, hull, 0)
+    print "Part 1:", length(hull)
 }
