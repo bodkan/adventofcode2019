@@ -14,9 +14,9 @@ BEGIN {
     TURN["left",  1] = "up"
 }
 
-function paint_hull(initial, hull, start, dim, ___, x, y, dir, inputs, state) {
+function paint_hull(initial, hull, start, ___, x, y, dir, inputs, state, coord, xy) {
     # copy initial program memory and reset the painted hull
-    copy_program(original, program)
+    copy_program(initial, program)
     delete hull
 
     x = 0
@@ -25,23 +25,18 @@ function paint_hull(initial, hull, start, dim, ___, x, y, dir, inputs, state) {
     dir = "up"
 
     for (;;) {
-        print "Current direction is", dir
-
         delete state["output"]
         while (!("output" in state) && state["halted"] != 1) {
-            print "STEP 1"
             inputs[0] = hull[x "," y]
             execute_program(program, inputs, state, "pause")
         }
 
         hull[x "," y] = state["output"]
-        printf("Painted (%d,%d) with %d\n", x, y, hull[x "," y])
 
         if (state["halted"] == 1) break
 
         delete state["output"]
         while (!("output" in state) && state["halted"] != 1) {
-            print "STEP 2"
             delete state["output"]
             inputs[0] = hull[x "," y]
             execute_program(program, inputs, state, "pause")
@@ -52,15 +47,34 @@ function paint_hull(initial, hull, start, dim, ___, x, y, dir, inputs, state) {
         else if (dir == "right") x += 1
         else if (dir == "down")  y -= 1
         else if (dir == "left")  x -= 1
-        printf("Turned to %s (%d) and moved to (%d,%d)\n", dir, state["output"], x, y)
 
         if (state["halted"] == 1) break
+    }
+}
 
-        print "==="
+function print_code(hull) {
+    # get the final dimensions of the whole array for printing
+    for (coord in hull) {
+        split(coord, xy, ",")
+        if (xy[1] <= x1) x1 = xy[1]
+        if (xy[1] >= x2) x2 = xy[1]
+        if (xy[2] <= y1) y1 = xy[2]
+        if (xy[2] >= y2) y2 = xy[2]
+    }
+
+    for (y = y2; y >= y1; y--) {
+        for (x = x1; x <= x2; x++) {
+            printf("%s", (hull[x "," y] == 1) ? "#" : " ")
+        }
+        print ""
     }
 }
 
 END {
     paint_hull(program, hull, 0)
     print "Part 1:", length(hull)
+
+    paint_hull(program, hull, 1)
+    print "Part 2:"
+    print_code(hull)
 }
