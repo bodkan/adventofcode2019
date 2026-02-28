@@ -25,30 +25,34 @@ function paint_hull(initial, hull, start, ___, x, y, dir, inputs, state, coord, 
     dir = "up"
 
     for (;;) {
-        delete state["output"]
-        while (!("output" in state) && state["halted"] != 1) {
+        # keep running the program until it produces a color to be painted
+        while (!("output" in state) && !state["halted"]) {
+            # the sole input is the color underneath the robot
             inputs[0] = hull[x "," y]
             execute_program(program, inputs, state, "pause")
         }
+        if (state["halted"]) break
 
+        # paint the hull underneath
         hull[x "," y] = state["output"]
+        delete state["output"]
 
+        # keep running the program until it produces a direction to turn to
+        while (!("output" in state) && !state["halted"]) {
+            # the sole input is the color underneath the robot
+            inputs[0] = hull[x "," y]
+            execute_program(program, inputs, state, "pause")
+        }
         if (state["halted"] == 1) break
 
-        delete state["output"]
-        while (!("output" in state) && state["halted"] != 1) {
-            delete state["output"]
-            inputs[0] = hull[x "," y]
-            execute_program(program, inputs, state, "pause")
-        }
-
+        # turn in the new direction and make a step
         dir = TURN[dir, state["output"]]
+        delete state["output"]
+
         if      (dir == "up")    y += 1
         else if (dir == "right") x += 1
         else if (dir == "down")  y -= 1
         else if (dir == "left")  x -= 1
-
-        if (state["halted"] == 1) break
     }
 }
 
