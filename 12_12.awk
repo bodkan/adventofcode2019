@@ -4,43 +4,35 @@ function abs(x) {
     return x < 0 ? -x : x
 }
 
-# Extract N number from a given "[x|y|z]=N" string
-function extract_value(str) {
-    return int(substr(str, index(str, "=") + 1))
-}
-
-function print_values(px, vx, ___, i) {
+function print_values(px, py, pz, vx, vy, vz, ___, i) {
     for (i = 1; i <= NR; i++) {
         printf("p=<x=%3d, y=%3d, z=%3d>, v=<x=%3d, y=%3d, z=%3d>\n",
                px[i], py[i], pz[i], vx[i], vy[i], vz[i])
     }
 }
 
-function update_velocity(px, vx, ___, i, j) {
+function copy_array(orig, new) {
+    for (i in orig) {
+        new[i] = orig[i]
+    }
+}
+
+function update_velocity(p, v, ___, i, j) {
     for (i = 1; i <= NR - 1; i++) {
         for (j = i + 1; j <= NR; j++) {
-            # update x
-            if      (px[i] < px[j]) { vx[i]++; vx[j]-- }
-            else if (px[i] > px[j]) { vx[i]--; vx[j]++ }
-            # update y
-            if      (py[i] < py[j]) { vy[i]++; vy[j]-- }
-            else if (py[i] > py[j]) { vy[i]--; vy[j]++ }
-            # update z
-            if      (pz[i] < pz[j]) { vz[i]++; vz[j]-- }
-            else if (pz[i] > pz[j]) { vz[i]--; vz[j]++ }
+            if      (p[i] < p[j]) { v[i]++; v[j]-- }
+            else if (p[i] > p[j]) { v[i]--; v[j]++ }
         }
     }
 }
 
-function update_position(px, vx, ___, i) {
+function update_position(p, v, ___, i) {
     for (i = 1; i <= NR; i++) {
-        px[i] += vx[i]
-        py[i] += vy[i]
-        pz[i] += vz[i]
+        p[i] += v[i]
     }
 }
 
-function compute_energy(px, vx) {
+function compute_energy(px, py, pz, vx, vy, vz, ___, i, pot, kin, tot, total) {
     for (i = 1; i <= NR; i++) {
         pot[i] = abs(px[i]) + abs(py[i]) + abs(pz[i])
         kin[i] = abs(vx[i]) + abs(vy[i]) + abs(vz[i])
@@ -48,6 +40,10 @@ function compute_energy(px, vx) {
         total += tot[i]
     }
     return total
+}
+
+function extract_value(str) {
+    return int(substr(str, index(str, "=") + 1))
 }
 
 {
@@ -63,10 +59,21 @@ function compute_energy(px, vx) {
     vz[NR] = 0
 }
 
-END {
-    for (step = 1; step <= 1000; step++) {
-        update_velocity(px, vx)
-        update_position(px, vx)
+function hash(p, ___, i, h) {
+    for (i = 1; i <= NR; i++) {
+        h = h sprintf("#%d", p[i])
     }
-    print "Part 1:", compute_energy(px, vx)
+    return h
+}
+
+END {
+    # Part 1
+    copy_array(px, init_px)
+    copy_array(vx, init_vx)
+
+    for (step = 1; step <= 1000; step++) {
+        update_velocity(px, vx); update_velocity(py, vy); update_velocity(pz, vz)
+        update_position(px, vx); update_position(py, vy); update_position(pz, vz)
+    }
+    print "Part 1:", compute_energy(px, py, pz, vx, vy, vz)
 }
