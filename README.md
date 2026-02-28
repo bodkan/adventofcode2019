@@ -27,6 +27,7 @@ leetcode aspirations.
 - [Day 9](https://adventofcode.com/2019/day/9) - [parts 1 and 2](09_12.awk)
 - [Day 10](https://adventofcode.com/2019/day/10) - [parts 1 and 2](10_12.awk)
 - [Day 11](https://adventofcode.com/2019/day/11) - [parts 1 and 2](11_12.awk)
+- [Day 12](https://adventofcode.com/2019/day/12) - [parts 1 and 2](12_12.awk)
 
 [The current stage of the IntCode virtual machine is in [`intcode.awk`](intcode.awk).]
 
