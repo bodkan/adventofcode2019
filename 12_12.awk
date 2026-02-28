@@ -4,6 +4,10 @@ function abs(x) {
     return x < 0 ? -x : x
 }
 
+function max(x, y) {
+    return x > y ? x : y
+}
+
 function print_values(px, py, pz, vx, vy, vz, ___, i) {
     for (i = 1; i <= NR; i++) {
         printf("p=<x=%3d, y=%3d, z=%3d>, v=<x=%3d, y=%3d, z=%3d>\n",
@@ -17,6 +21,8 @@ function copy_array(orig, new) {
     }
 }
 
+# Compute velocity of moons based on their position with respect to
+# the other moons along a given axis
 function update_velocity(p, v, ___, i, j) {
     for (i = 1; i <= NR - 1; i++) {
         for (j = i + 1; j <= NR; j++) {
@@ -26,6 +32,7 @@ function update_velocity(p, v, ___, i, j) {
     }
 }
 
+# Compute position based on the velocities along a given axis
 function update_position(p, v, ___, i) {
     for (i = 1; i <= NR; i++) {
         p[i] += v[i]
@@ -46,6 +53,43 @@ function extract_value(str) {
     return int(substr(str, index(str, "=") + 1))
 }
 
+function hash(p, ___, i, key) {
+    for (i = 1; i <= length(p); i++) {
+        key = key sprintf("%d", p[i])
+    }
+    return key
+}
+
+function find_repetition(p, v, ___, hashes, steps) {
+    steps = 1
+    start = hash(p)
+    while (1) {
+        steps += 1
+        update_velocity(p, v);
+        update_position(p, v);
+        if (hash(p) == start) break
+    }
+    return steps
+}
+
+# Compute the greatest common divisor using Euclid's algorithm
+function gcd(a, b) {
+    while (a != b) {
+        if (a > b) {
+            a = a - b
+        } else {
+            b = b - a
+        }
+    }
+    return a
+}
+
+# Compute the lowest common multiple
+function lcm(a, b) {
+    return a * b / gcd(a, b)
+}
+
+# Parse coordinates of moons
 {
     # set initial position of an NR-th moon
     split($0, axes, ", ")
@@ -59,15 +103,10 @@ function extract_value(str) {
     vz[NR] = 0
 }
 
-function hash(p, ___, i, h) {
-    for (i = 1; i <= NR; i++) {
-        h = h sprintf("#%d", p[i])
-    }
-    return h
-}
-
 END {
+    ##############################
     # Part 1
+    #
     copy_array(px, init_px); copy_array(py, init_py); copy_array(pz, init_pz)
     copy_array(vx, init_vx); copy_array(vy, init_vy); copy_array(vz, init_vz)
 
@@ -77,19 +116,17 @@ END {
     }
     print "Part 1:", compute_energy(px, py, pz, vx, vy, vz)
 
+    ##############################
     # Part 2
+    #
     copy_array(init_px, px); copy_array(init_py, py); copy_array(init_pz, pz)
     copy_array(init_vx, vx); copy_array(init_vy, vy); copy_array(init_vz, vz)
 
-    print "Initial state:"
-    print_values(px, py, pz, vx, vy, vz)
-    steps = 0
-    while (1) {
-        update_velocity(px, vx); update_velocity(py, vy); update_velocity(pz, vz)
-        update_position(px, vx); update_position(py, vy); update_position(pz, vz)
-        steps += 1
-        if (steps == 2772) break
-    }
-    print "After", steps, "steps:"
-    print_values(px, py, pz, vx, vy, vz)
+    # find periods of moon trajectories along all dimensions separately
+    X = find_repetition(px, vx)
+    Y = find_repetition(py, vy)
+    Z = find_repetition(pz, vz)
+
+    # the result is ther lowest common multiple
+    print "Part 2:", lcm(X, lcm(Y, Z))
 }
