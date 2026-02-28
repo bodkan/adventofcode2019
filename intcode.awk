@@ -247,6 +247,13 @@ function execute_program(program, inputs, state, execution,
     }
 }
 
+function read_program(program) {
+    RS = ","
+    while (getline > 0) {
+        program[NR - 1] = int($1)
+    }
+}
+
 function copy_program(program, copy, ___, i) {
     for (i = 0; i < length(program); i++) {
         copy[i] = program[i]

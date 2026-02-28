@@ -1,11 +1,7 @@
 #! /usr/bin/awk -f intcode.awk -f
 
 BEGIN {
-    RS = ","
-}
-
-{
-    program[NR - 1] = int($1)
+    read_program(program)
 }
 
 function run_amplifier(program, phase, value, state, ___, inputs, copy) {
