@@ -68,12 +68,28 @@ function hash(p, ___, i, h) {
 
 END {
     # Part 1
-    copy_array(px, init_px)
-    copy_array(vx, init_vx)
+    copy_array(px, init_px); copy_array(py, init_py); copy_array(pz, init_pz)
+    copy_array(vx, init_vx); copy_array(vy, init_vy); copy_array(vz, init_vz)
 
     for (step = 1; step <= 1000; step++) {
         update_velocity(px, vx); update_velocity(py, vy); update_velocity(pz, vz)
         update_position(px, vx); update_position(py, vy); update_position(pz, vz)
     }
     print "Part 1:", compute_energy(px, py, pz, vx, vy, vz)
+
+    # Part 2
+    copy_array(init_px, px); copy_array(init_py, py); copy_array(init_pz, pz)
+    copy_array(init_vx, vx); copy_array(init_vy, vy); copy_array(init_vz, vz)
+
+    print "Initial state:"
+    print_values(px, py, pz, vx, vy, vz)
+    steps = 0
+    while (1) {
+        update_velocity(px, vx); update_velocity(py, vy); update_velocity(pz, vz)
+        update_position(px, vx); update_position(py, vy); update_position(pz, vz)
+        steps += 1
+        if (steps == 2772) break
+    }
+    print "After", steps, "steps:"
+    print_values(px, py, pz, vx, vy, vz)
 }
