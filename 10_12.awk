@@ -32,6 +32,7 @@ function print_map(map, ___, i, j) {
 }
 
 # Find the maximum number of visible asteroids across all candidates
+# (Part 1 solution)
 function find_optimal(counts, result, ___, i, j) {
     for (i = 0; i < NF; i++) {
         for (j = 0; j < NR; j++) {
@@ -55,7 +56,7 @@ function count_all(map, counts, ___, i, j) {
     }
 }
 
-# Count asteroids visible unobstructed from a given asteroid
+# Count asteroids visible from the asteroid at (x, y)
 function count_one(map, x, y, ___, i, j, angles, alpha) {
     for (i = 0; i < NF; i++) {
         for (j = 0; j < NR; j++) {
@@ -69,102 +70,82 @@ function count_one(map, x, y, ___, i, j, angles, alpha) {
     return length(angles)
 }
 
+# Convert cartesian coordinates to 360 degree angle (assuming that
+# the "up" direction representes 0 degree angle)
 function compute_angle(x, y) {
     deg = -(atan2(y, x) - PI / 2) * 180 / PI
     angle = (deg >= 0) ? deg : 360 - abs(deg)
-    #printf("%.1f\t%.1f\t%f\t%f\n", x, y, deg, angle)
     return angle
 }
 
-function collect_angles() {
-    compute_angle(0, 1)
-    compute_angle(0.5, 0.5)
-    compute_angle(1, 0)
-    compute_angle(0.5, -0.5)
-    compute_angle(0, -1)
-    compute_angle(-0.5, -0.5)
-    compute_angle(-1, 0)
-    compute_angle(-0.5, 0.5)
-}
-
+# Compute angles and distances of asteroids relative to asteroid at (x, y)
 function scan_targets(map, x, y, angles, distances, ___, i, j) {
-    if (DEBUG) printf("Angles and distances to asteroids around (%d,%d):\n", x, y)
-
     for (i = 0; i < NF; i++) {
         for (j = 0; j < NR; j++) {
             if (i == x && j == y) continue
             if (map[i, j] == "#") {
                 dx = i - x
                 dy = y - j
-                coord = i "," j
-                angles[coord] = compute_angle(dx, dy)
-                distances[coord] = sqrt(dx * dx + dy * dy)
-                printf("(%s)\t%d\t%d\t%f\t%f\n", coord, dx, dy, angles[coord], distances[coord])
+                angles[i "," j] = compute_angle(dx, dy)
+                distances[i "," j] = sqrt(dx * dx + dy * dy)
             }
         }
     }
 }
 
-function find_target(angles, distances, target, ___, i, min_angle, min_distance, min_i) {
+# Find the closest asteroid at the next angle
+function find_target(angles, distances, target, ___, i, min_angle, min_dist, min_i) {
     min_angle = "INF"
-    min_distance = "INF"
-
-    if (DEBUG) {
-        printf("Remaining targets: %d\n", length(angles))
-        printf("Looking for target at angle > %.3f\n", target["angle"])
-    }
+    min_dist = "INF"
 
     # first find the next angle of an asteroid in the clockwise direction
-    min_angle = "INF"
     for (i in angles) {
         if (angles[i] > target["angle"] && angles[i] <= min_angle) {
             min_angle = angles[i]
         }
     }
 
-    # if no such angle has been found, reset the loop
+    # if no such angle has been found, reset the loop back to 0 degree angle
     if (min_angle == "INF") {
         target["angle"] = -1
         for (i in angles) {
-            if (angles[i] > target["angle"] && angles[i] < min_angle && distances[i] < min_distance) {
+            if (angles[i] > target["angle"] && angles[i] <= min_angle) {
                 min_angle = angles[i]
             }
         }
     }
 
     # find the closest asteroid at that distance
-    min_distance = "INF"
     for (i in angles) {
-        if (angles[i] == min_angle && distances[i] < min_distance) {
-            min_distance = distances[i]
-            target_i = i
+        if (angles[i] == min_angle && distances[i] < min_dist) {
+            min_dist = distances[i]
+            min_i = i
         }
     }
 
-    if (DEBUG) printf("Next to vaporize: (%s) (angle %f at %f distance)\n",
-                      target_i, min_angle, min_distance)
+    # delete the chosen target asteroid
+    delete angles[min_i]
+    delete distances[min_i]
 
-    # delete that asteroid
-    delete angles[target_i]
-    delete distances[target_i]
-
-    target["coord"] = target_i
+    target["coord"] = min_i
     target["angle"] = min_angle
 }
 
+# Vaporize asteroids in a circular loop, returning the coordinates of
+# the N-th asteroid (Part 2 solution)
 function vaporize(angles, distances, N, final, ___, n) {
     target["angle"] = -1
-    n = 0
-    while (length(angles) > 0) {
-        n++
-        if (DEBUG) printf("Vaporizing #%d...\n", n)
+
+    for (;;) {
         find_target(angles, distances, target)
-        if (n == N) break
+        if (++n == N) break
     }
 
+    # split the hashmap key string back to the original coordinates
     split(target["coord"], final, ",")
 }
 
+# Read each line of the asteroid map
 {
     for (i = 0; i < NF; i++) {
         map[i, NR - 1] = $(i + 1)
@@ -172,13 +153,11 @@ function vaporize(angles, distances, N, final, ___, n) {
 }
 
 END {
-    print_map(map)
     count_all(map, counts)
     find_optimal(counts, result)
-    print "Part 1:", result["maximum"], result["i"], result["j"]
+    print "Part 1:", result["maximum"]
 
     scan_targets(map, result["i"], result["j"], angles, distances)
-    #scan_targets(map, 1, 0 angles, distances)
     vaporize(angles, distances, 200, final)
     print "Part 2:", final[1] * 100 + final[2]
 }
