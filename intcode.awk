@@ -158,6 +158,7 @@ function execute_program(program, inputs, state, execution,
 
     # if the VM instance wasn't suspended, initialize the program counter
     if (!("pointer" in state)) state["pointer"] = 0
+    state["halted"] = 0
 
     if (DEBUG) {
         print "Initial pointer value:", state["pointer"]
