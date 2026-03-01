@@ -12,11 +12,11 @@ BEGIN {
     CHAR[TILE["empty"]]  = " "
     CHAR[TILE["wall"]]   = "█"
     CHAR[TILE["block"]]  = "#"
-    CHAR[TILE["paddle"]] = "_"
+    CHAR[TILE["paddle"]] = "‾"
     CHAR[TILE["ball"]]   = "o"
 }
 
-function print_screen(screen, ___, xy, x, y, dim) {
+function draw_screen(screen, score, ___, xy, x, y, dim) {
     # get the final dimensions of the whole array for printing
     for (coord in screen) {
         split(coord, xy, ":")
@@ -26,36 +26,44 @@ function print_screen(screen, ___, xy, x, y, dim) {
         if (xy[2] >= dim["y2"]) dim["y2"] = xy[2]
     }
 
-    print ""
     for (y = dim["y1"]; y <= dim["y2"]; y++) {
         for (x = dim["x1"]; x <= dim["x2"]; x++) {
-            if ((x ":" y) in screen)
-                printf("%s", CHAR[screen[x ":" y]])
-            else
-                printf("%s", "x")
+            printf("%s", CHAR[screen[x ":" y]])
         }
         print ""
     }
-    print ""
+    print "\nScore:", score
 }
 
 END {
     # insert quarters into the IntCode slot machine!
+    program[0] = 2
+
+    # current score (and, when non-negative, a signal to start rendering)
+    score = -1
 
     while (1) {
-        execute_program(program, _, state, "pause")
+        inputs[0] = 0
+        execute_program(program, inputs, state, "pause")
         x = state["output"]
         if (state["halted"] == 1) break
 
-        execute_program(program, _, state, "pause")
+        inputs[0] = 0
+        execute_program(program, inputs, state, "pause")
         y = state["output"]
         if (state["halted"] == 1) break
 
-        execute_program(program, _, state, "pause")
-        tile = state["output"]
-        if (state["halted"] == 1) break
+        inputs[0] = 0
+        execute_program(program, inputs, state, "pause")
 
-        screen[x ":" y] = tile
+        if (x == -1 && y == 0) {
+            score = state["output"]
+        } else {
+            tile = state["output"]
+            if (state["halted"] == 1) break
+            screen[x ":" y] = tile
+        }
+
+        if (score >= 0) draw_screen(screen, score)
     }
-    print_screen(screen)
 }
