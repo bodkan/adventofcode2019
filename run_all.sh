@@ -64,3 +64,8 @@ day=$(printf %02d 12)
 echo -e "Day ${day}\n======"
 ./${day}_12.awk data/${day}.txt
 echo
+
+day=$(printf %02d 13)
+echo -e "Day ${day}\n======"
+./${day}_12.awk data/${day}.txt
+echo
