@@ -3,12 +3,14 @@
 BEGIN {
     read_program(program)
 
+    # mapping of IntCode output values to symbolic names of tiles
     TILE["empty"] = 0
     TILE["wall"] = 1
     TILE["block"] = 2
     TILE["paddle"] = 3
     TILE["ball"] = 4
 
+    # mapping of tile names to characters to be drawn
     CHAR[TILE["empty"]]  = " "
     CHAR[TILE["wall"]]   = "█"
     CHAR[TILE["block"]]  = "#"
@@ -17,7 +19,7 @@ BEGIN {
 }
 
 function draw_screen(screen, ___, xy, x, y, dim) {
-    # get the final dimensions of the whole array for printing
+    # get the dimensions of the "game screen" array for printing
     for (coord in screen) {
         split(coord, xy, ":")
         if (xy[1] <= dim["x1"]) dim["x1"] = xy[1]
@@ -32,6 +34,7 @@ function draw_screen(screen, ___, xy, x, y, dim) {
         }
         print ""
     }
+    printf("\nScore: %d\n\n", score)
 }
 
 END {
@@ -42,34 +45,41 @@ END {
     score = -1
 
     while (1) {
-        inputs[0] = 0
+        # step through the program to compute the x value ...
         execute_program(program, inputs, state, "pause")
+        if (state["halted"] == 1) break
         x = state["output"]
-        if (state["halted"] == 1) break
 
-        inputs[0] = 0
+        # ... then the y value ...
         execute_program(program, inputs, state, "pause")
+        if (state["halted"] == 1) break
         y = state["output"]
+
+        # ... and then the tile value
+        execute_program(program, inputs, state, "pause")
         if (state["halted"] == 1) break
 
-        inputs[0] = 0
-        execute_program(program, inputs, state, "pause")
-
+        # get the game score if it has been produced
         if (x == -1 && y == 0) {
             score = state["output"]
-        } else {
+        } else { # otherwise print the screen
             tile = state["output"]
-            if (state["halted"] == 1) break
             screen[x ":" y] = tile
         }
 
-        if (tile == TILE["ball"])   { ball["x"]   = x; ball["y"]   = y }
-        if (tile == TILE["paddle"]) { paddle["x"] = x; paddle["y"] = y }
+        # get the current coordinate of the ball and the paddle...
+        if (tile == TILE["ball"])   { bx = x; by = y }
+        if (tile == TILE["paddle"]) { px = x; py = y }
+        # ... and make sure the paddle is always right below the ball
+        if      (bx < px) inputs[0] = -1
+        else if (bx > px) inputs[0] = 1
+        else              inputs[0] = 0
 
-        if (score >= 0) {
-            draw_screen(screen)
-            printf("\nScore: %d Ball: (%d, %d) Paddle: (%d, %d)\n",
-                   score, ball["x"], ball["y"], paddle["x"], paddle["y"])
+        # if the game has started already, draw the screen
+        if (score >= 0 && DEBUG) {
+            draw_screen(screen, score)
         }
     }
+
+    print "Part 2:", score
 }
