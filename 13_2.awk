@@ -16,7 +16,7 @@ BEGIN {
     CHAR[TILE["ball"]]   = "o"
 }
 
-function draw_screen(screen, score, ___, xy, x, y, dim) {
+function draw_screen(screen, ___, xy, x, y, dim) {
     # get the final dimensions of the whole array for printing
     for (coord in screen) {
         split(coord, xy, ":")
@@ -32,7 +32,6 @@ function draw_screen(screen, score, ___, xy, x, y, dim) {
         }
         print ""
     }
-    print "\nScore:", score
 }
 
 END {
@@ -64,6 +63,13 @@ END {
             screen[x ":" y] = tile
         }
 
-        if (score >= 0) draw_screen(screen, score)
+        if (tile == TILE["ball"])   { ball["x"]   = x; ball["y"]   = y }
+        if (tile == TILE["paddle"]) { paddle["x"] = x; paddle["y"] = y }
+
+        if (score >= 0) {
+            draw_screen(screen)
+            printf("\nScore: %d Ball: (%d, %d) Paddle: (%d, %d)\n",
+                   score, ball["x"], ball["y"], paddle["x"], paddle["y"])
+        }
     }
 }
