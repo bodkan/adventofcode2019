@@ -59,7 +59,7 @@ function parse_instruction(pointer, program, parsed, args, modes, base,
     opcode = value % 100
     arity = ARITY[opcode]
 
-    if (DEBUG) {
+    if (DEBUG >= 2) {
         print "Parsing next instruction block:"
         printf("- program pointer: %d\n", pointer)
         printf("- memory block:")
@@ -127,7 +127,7 @@ function parse_instruction(pointer, program, parsed, args, modes, base,
     parsed["pointer"] = pointer + 1 + arity
     parsed["opcode"] = opcode
 
-    if (DEBUG) {
+    if (DEBUG >= 2) {
         print "\nParsed instruction data:"
         printf("- opcode: %d/%s\n", parsed["opcode"], OPCODE[parsed["opcode"]])
         printf("- arguments: ")
@@ -160,7 +160,7 @@ function execute_program(program, inputs, state, execution,
     if (!("pointer" in state)) state["pointer"] = 0
     state["halted"] = 0
 
-    if (DEBUG) {
+    if (DEBUG >= 2) {
         print "Initial pointer value:", state["pointer"]
         print "Initial number of inputs:", length(inputs)
         printf("Initial state of memory: ")
@@ -244,7 +244,7 @@ function execute_program(program, inputs, state, execution,
 
         delete parsed; delete args; delete modes
 
-        if (DEBUG) print "-----"
+        if (DEBUG >= 2) print "-----"
     }
 }
 
