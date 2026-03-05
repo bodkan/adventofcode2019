@@ -7,15 +7,8 @@
 
 BEGIN { FS = "=>" }
 
-function filter(array, str, ___, i) {
-    for (i = 0; i < length(array); i++) {
-        if (array[i] ~ str) {
-            return i
-        }
-    }
-    return -1
-}
 
+# Split a "<number>{<name>}" element of a reaction into a "tuple"
 function split_parts(str, parts) {
     match(str, "^[0-9]+")
     # amount of an element
@@ -24,9 +17,13 @@ function split_parts(str, parts) {
     parts[1] = substr(str, RLENGTH + 1)
 }
 
+# Substitute element x in a given reaction for the reactants that can produce
+# it and return a new reaction string
 function substitute(reaction, x, reactants, products, ___, i, new) {
     # get the reactants to be substituted for x in the current reaction
-    x_sub = reactants[filter(products, x)]
+    for (i in products) {
+        if (products[i] ~ x) x_sub = reactants[i]
+    }
 
     # start building a new reaction string...
     new = ""
@@ -50,6 +47,7 @@ function substitute(reaction, x, reactants, products, ___, i, new) {
     return new
 }
 
+# Detect all multipliers of all elements in a given reaction
 function detect_multipliers(reaction, multipliers, ___, i) {
     for (;;) {
         match(reaction, "[0-9]+\\(")
@@ -66,6 +64,7 @@ function detect_multipliers(reaction, multipliers, ___, i) {
 #   }
 }
 
+# Detect the innermost parenthesized subterm in a given reaction
 function detect_subterm(reaction, pair, ___, opening, closing, i) {
     for (i = 1; i <= length(reaction); i++) {
         if (substr(reaction, i, 1) == "(") {
@@ -81,6 +80,8 @@ function detect_subterm(reaction, pair, ___, opening, closing, i) {
     pair["length"] = closing[0] - pair["start"]
 }
 
+# Multiply elements in all subterms in a given reaction by those subterms'
+# multipliers
 function multiply(reaction,
                  ___,
                  i, pair, multipliers, mult, subterm,
@@ -122,17 +123,33 @@ function multiply(reaction,
     }
 
     return reaction
+}
 
-#   print "Amounts:"
-#   for (i = 0; i < length(amounts); i++) {
-#       print amounts[i]
-#   }
+# Aggregate multiple instances into element counts into a single atomic
+# term for each such element
+function simplify(reaction, simplified, ___, i, parts) {
+    split(reaction, elements, "+")
+    for (i in elements) {
+        split_parts(elements[i], parts)
+        simplified[parts[1]] += parts[0]
+    }
+}
 
-#   print "Starts:"
-#   for (i = 0; i < length(amounts); i++) {
-#       print starts[i]
-#   }
-
+function finalize(amounts, reactants, products, ___, i, j, r_parts, p_parts, ratio, ore, total) {
+    for (i in amounts) {
+        for (j = 0; j < length(products); j++) {
+            if (products[j] ~ i) {
+                split_parts(reactants[j], r_parts)
+                split_parts(products[j], p_parts)
+                print i, amounts[i], r_parts[0], r_parts[1], p_parts[0], p_parts[1]
+                break
+            }
+        }
+        ratio = amounts[i] / p_parts[0]
+        ore = r_parts[0] * ((ratio == int(ratio)) ? ratio : int(ratio) + 1)
+        total += ore
+    }
+    return total
 }
 
 # remove all spaces and store reactants (left sides of each substitution)
@@ -217,4 +234,12 @@ END {
     print "\nAfter multiplication:"
     reaction = multiply(reaction)
     print reaction
+    print "\nAfter simplification:"
+    simplify(reaction, simplified)
+    for (i in simplified) {
+        print i ":", simplified[i]
+    }
+    print "\nAfter finalization:"
+    total = finalize(simplified, reactants, products)
+    print "Part 1:", total
 }
