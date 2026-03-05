@@ -204,43 +204,62 @@ END {
     reaction = "1{FUEL}"
     print "===\nStarting reaction:\n" reaction
 
-    x = "{FUEL}"
-    print "===\nAfter substitution for", x ":"
-    reaction = substitute(reaction, x, reactants, products)
+    while (1) {
+        prev_reaction = reaction
+        for (x in secondary) {
+            reaction = substitute(reaction, x, reactants, products)
+        }
+        reaction = multiply(reaction)
+        if (prev_reaction == reaction) break
+    }
+    print "===\nAfter substitution:"
     print reaction
-    print "\nAfter multiplication:"
-    reaction = multiply(reaction)
-    print reaction
-
-    x = "{E}"
-    print "===\nAfter substitution for", x ":"
-    reaction = substitute(reaction, x, reactants, products)
-    print reaction
-    print "\nAfter multiplication:"
-    reaction = multiply(reaction)
-    print reaction
-
-    x = "{D}"
-    print "===\nAfter substitution for", x ":"
-    reaction = substitute(reaction, x, reactants, products)
-    print reaction
-    print "\nAfter multiplication:"
-    reaction = multiply(reaction)
-    print reaction
-
-    x = "{C}"
-    print "===\nAfter substitution for", x ":"
-    reaction = substitute(reaction, x, reactants, products)
-    print reaction
-    print "\nAfter multiplication:"
-    reaction = multiply(reaction)
-    print reaction
-    print "\nAfter simplification:"
+    print "===\nAfter simplification:"
     simplify(reaction, simplified)
     for (i in simplified) {
         print i ":", simplified[i]
     }
-    print "\nAfter finalization:"
+    print "===\nAfter finalization:"
     total = finalize(simplified, reactants, products)
-    print "Part 1:", total
+    print "===\nPart 1:", total
+
+#   x = "{FUEL}"
+#   print "===\nAfter substitution for", x ":"
+#   reaction = substitute(reaction, x, reactants, products)
+#   print reaction
+#   print "\nAfter multiplication:"
+#   reaction = multiply(reaction)
+#   print reaction
+
+#   x = "{E}"
+#   print "===\nAfter substitution for", x ":"
+#   reaction = substitute(reaction, x, reactants, products)
+#   print reaction
+#   print "\nAfter multiplication:"
+#   reaction = multiply(reaction)
+#   print reaction
+
+#   x = "{D}"
+#   print "===\nAfter substitution for", x ":"
+#   reaction = substitute(reaction, x, reactants, products)
+#   print reaction
+#   print "\nAfter multiplication:"
+#   reaction = multiply(reaction)
+#   print reaction
+
+#   x = "{C}"
+#   print "===\nAfter substitution for", x ":"
+#   reaction = substitute(reaction, x, reactants, products)
+#   print reaction
+#   print "\nAfter multiplication:"
+#   reaction = multiply(reaction)
+#   print reaction
+#   print "\nAfter simplification:"
+#   simplify(reaction, simplified)
+#   for (i in simplified) {
+#       print i ":", simplified[i]
+#   }
+#   print "\nAfter finalization:"
+#   total = finalize(simplified, reactants, products)
+#   print "Part 1:", total
 }
