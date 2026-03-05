@@ -31,12 +31,22 @@ function detect_elements(str, present) {
 {
     gsub(" ", "", $0)
 
-    # get all reactants and their products...
-    reactants[NR - 1] = $1
-    products[NR - 1] = $2
+    # get all reactants ...
+
+    split($1, rs, ",")
+    for (i = 1; i <= length(rs); i++) {
+        split_parts(rs[i], r)
+        append = r[0] "{" r[1] "}"
+        if (i > 1) append = "+" append
+        reactants[NR - 1] = reactants[NR - 1] append
+    }
+
+    # ... and their products...
+    split_parts($2, p)
+    products[NR - 1] = p[0] "{" p[1] "}"
+
     # ... and record the names of each element featuring as a product
-    gsub("[0-9]+", "", $2)
-    elements[$2]
+    elements["{" p[1] "}"]
 }
 
 function substitute(reaction, x, reactants, products, ___, i, new) {
@@ -76,18 +86,18 @@ END {
 #   print parts[0]
 #   print parts[1]
 
-    x = "FUEL"
-    print "After substitution for", x ":"
-    reaction = substitute(reaction, x, reactants, products)
-    print reaction
+#   x = "FUEL"
+#   print "After substitution for", x ":"
+#   reaction = substitute(reaction, x, reactants, products)
+#   print reaction
 
-    x = "A"
-    print "After substitution for", x ":"
-    reaction = substitute(reaction, x, reactants, products)
-    print reaction
+#   x = "A"
+#   print "After substitution for", x ":"
+#   reaction = substitute(reaction, x, reactants, products)
+#   print reaction
 
-    x = "E"
-    print "After substitution for", x ":"
-    reaction = substitute(reaction, x, reactants, products)
-    print reaction
+#   x = "E"
+#   print "After substitution for", x ":"
+#   reaction = substitute(reaction, x, reactants, products)
+#   print reaction
 }
