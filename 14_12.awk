@@ -81,14 +81,14 @@ function detect_subterm(reaction, pair, ___, opening, closing, i) {
     pair["length"] = closing[0] - pair["start"]
 }
 
-function simplify(reaction,
-                  ___,
-                  i, pair, multipliers, mult, subterm,
-                  replace_what, replace_with, replace_from, replace_to) {
+function multiply(reaction,
+                 ___,
+                 i, pair, multipliers, mult, subterm,
+                 replace_what, replace_with, replace_from, replace_to) {
     # FIRST MULTIPLY AWAY ALL PARENTHETIC SUBCLAUSES
 
     for (;;) {
-        # detect the next number : subterm pair
+        # detect the next number : subterm pair to be multiplied through
         detect_multipliers(reaction, multipliers)
         if (!length(multipliers)) break
         detect_subterm(reaction, pair)
@@ -97,13 +97,13 @@ function simplify(reaction,
         mult = multipliers[pair["index"]]
         subterm = substr(reaction, pair["start"], pair["length"])
 
-        # and build them back 
+        # get the substring to be replaced by multiplication
         replace_what = mult "(" subterm ")"
-
         replace_from = index(reaction, replace_what)
         replace_to = replace_from + length(replace_what)
-        replace_with = ""
 
+        # build the new multiplication subterm
+        replace_with = ""
         split(subterm, elements, "+")
         for (i = 1; i <= length(elements); i++) {
             split_parts(elements[i], pair)
@@ -111,17 +111,17 @@ function simplify(reaction,
             replace_with = replace_with sprintf("%d%s", mult * pair[0], pair[1])
         }
 
-        print "After multiplication:"
+        # update the equation string
         reaction =                                \
             substr(reaction, 1, replace_from - 1) \
             replace_with                          \
             substr(reaction, replace_to)
-        print reaction
 
         delete multipliers
         delete pair
     }
 
+    return reaction
 
 #   print "Amounts:"
 #   for (i = 0; i < length(amounts); i++) {
@@ -187,25 +187,34 @@ END {
     print "===\nStarting reaction:\n" reaction
 
     x = "{FUEL}"
-    print "After substitution for", x ":"
+    print "===\nAfter substitution for", x ":"
     reaction = substitute(reaction, x, reactants, products)
+    print reaction
+    print "\nAfter multiplication:"
+    reaction = multiply(reaction)
     print reaction
 
     x = "{E}"
-    print "After substitution for", x ":"
+    print "===\nAfter substitution for", x ":"
     reaction = substitute(reaction, x, reactants, products)
+    print reaction
+    print "\nAfter multiplication:"
+    reaction = multiply(reaction)
     print reaction
 
     x = "{D}"
-    print "After substitution for", x ":"
+    print "===\nAfter substitution for", x ":"
     reaction = substitute(reaction, x, reactants, products)
+    print reaction
+    print "\nAfter multiplication:"
+    reaction = multiply(reaction)
     print reaction
 
     x = "{C}"
-    print "After substitution for", x ":"
+    print "===\nAfter substitution for", x ":"
     reaction = substitute(reaction, x, reactants, products)
     print reaction
-
-    print "Simplifying reaction:"
-    simplify(reaction)
+    print "\nAfter multiplication:"
+    reaction = multiply(reaction)
+    print reaction
 }
