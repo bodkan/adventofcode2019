@@ -24,6 +24,7 @@ function substitute(reaction, x, reactants, products, ___, i, new) {
     for (i in products) {
         if (products[i] ~ x) x_sub = reactants[i]
     }
+    if (!x_sub) return reaction
 
     # start building a new reaction string...
     new = ""
