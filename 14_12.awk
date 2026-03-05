@@ -18,11 +18,10 @@ function filter(array, str, ___, i) {
 
 function split_parts(str, parts) {
     match(str, "^[0-9]+")
+    # amount of an element
     parts[0] = substr(str, 1, RLENGTH)
+    # name of that element
     parts[1] = substr(str, RLENGTH + 1)
-}
-
-function detect_elements(str, present) {
 }
 
 function substitute(reaction, x, reactants, products, ___, i, new) {
@@ -49,6 +48,91 @@ function substitute(reaction, x, reactants, products, ___, i, new) {
     new = new reaction
 
     return new
+}
+
+function detect_multipliers(reaction, multipliers, ___, i) {
+    for (;;) {
+        match(reaction, "[0-9]+\\(")
+
+        if (RLENGTH == -1) break
+
+        multipliers[length(multipliers)] = substr(reaction, RSTART, RLENGTH - 1)
+
+        reaction = substr(reaction, RSTART + RLENGTH)
+    }
+
+#   for (i = 0; i < length(multipliers); i++) {
+#       print multipliers[i]
+#   }
+}
+
+function detect_subterm(reaction, pair, ___, opening, closing, i) {
+    for (i = 1; i <= length(reaction); i++) {
+        if (substr(reaction, i, 1) == "(") {
+            opening[length(opening)] = i
+            #print "Opening at", i
+        } else if (substr(reaction, i, 1) == ")") {
+            closing[length(closing)] = i
+            #print "Closing at", i
+        }
+    }
+    pair["index"] = length(opening) - 1
+    pair["start"] = opening[length(opening) - 1] + 1
+    pair["length"] = closing[0] - pair["start"]
+}
+
+function simplify(reaction,
+                  ___,
+                  i, pair, multipliers, mult, subterm,
+                  replace_what, replace_with, replace_from, replace_to) {
+    # FIRST MULTIPLY AWAY ALL PARENTHETIC SUBCLAUSES
+
+    for (;;) {
+        # detect the next number : subterm pair
+        detect_multipliers(reaction, multipliers)
+        if (!length(multipliers)) break
+        detect_subterm(reaction, pair)
+
+        # get those two elements
+        mult = multipliers[pair["index"]]
+        subterm = substr(reaction, pair["start"], pair["length"])
+
+        # and build them back 
+        replace_what = mult "(" subterm ")"
+
+        replace_from = index(reaction, replace_what)
+        replace_to = replace_from + length(replace_what)
+        replace_with = ""
+
+        split(subterm, elements, "+")
+        for (i = 1; i <= length(elements); i++) {
+            split_parts(elements[i], pair)
+            if (i > 1) replace_with = replace_with "+"
+            replace_with = replace_with sprintf("%d%s", mult * pair[0], pair[1])
+        }
+
+        print "After multiplication:"
+        reaction =                                \
+            substr(reaction, 1, replace_from - 1) \
+            replace_with                          \
+            substr(reaction, replace_to)
+        print reaction
+
+        delete multipliers
+        delete pair
+    }
+
+
+#   print "Amounts:"
+#   for (i = 0; i < length(amounts); i++) {
+#       print amounts[i]
+#   }
+
+#   print "Starts:"
+#   for (i = 0; i < length(amounts); i++) {
+#       print starts[i]
+#   }
+
 }
 
 # remove all spaces and store reactants (left sides of each substitution)
@@ -121,4 +205,7 @@ END {
     print "After substitution for", x ":"
     reaction = substitute(reaction, x, reactants, products)
     print reaction
+
+    print "Simplifying reaction:"
+    simplify(reaction)
 }
