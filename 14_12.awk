@@ -20,33 +20,46 @@ function split_parts(str, parts) {
 # Substitute element x in a given reaction for the reactants that can produce
 # it and return a new reaction string
 function substitute(reaction, x, reactants, products, ___, i, new) {
-    # get the reactants to be substituted for x in the current reaction
+    # find the product corresponding to the element being substituted
     for (i in products) {
-        if (products[i] ~ x) x_sub = reactants[i]
+        if (products[i] ~ x) {
+            # extract the amount of that element as a product
+            split_parts(products[i], parts)
+            p_amount = int(parts[0])
+
+            # then continue substituting for that element as long as it is present
+            while (1) {
+                x_iter = x
+
+                match(reaction, "[0-9]+" x_iter)
+
+                # (but only if there is any unsubstituted yet)
+                if (RLENGTH < 0) break
+
+                r_orig = substr(reaction, RSTART, RLENGTH)
+                match(r_orig, "[0-9]+")
+                r_amount = int(substr(r_orig, RSTART, RLENGTH))
+
+                if (r_amount < p_amount) {
+                    n = 1
+                } else {
+                    ratio = r_amount / p_amount
+                    n = (ratio == int(ratio)) ? ratio : int(ratio) + 1
+                }
+
+                r_sub = n "(" reactants[i] ")"
+
+                # replace the original term with the substitution
+                i = index(reaction, r_orig)
+                reaction =                                                 \
+                    substr(reaction, 1, i - 1)                             \
+                    r_sub                                                  \
+                    substr(reaction, i + length(r_orig), length(reaction))
+            }
+        }
     }
-    if (!x_sub) return reaction
-    print "###", x_sub
 
-    # start building a new reaction string...
-    new = ""
-    for (;;) {
-        # ... by iteratively rewriting an instance of the term x ...
-        i = index(reaction, x)
-
-        # ... (if there is one) ...
-        if (i == 0) break
-
-        # ... with its corresponding reactants ...
-        new = new substr(reaction, 1, i - 1) "(" x_sub ")"
-
-        # ... then continue doing the same in the rest of the reaction
-        reaction = substr(reaction, i + length(x), length(reaction))
-    }
-
-    # append the remainder of the reaction string which didn't have any c
-    new = new reaction
-
-    return new
+    return reaction
 }
 
 # Detect all multipliers of all elements in a given reaction
@@ -207,23 +220,23 @@ END {
     for (i in secondary) {
         print i
     }
-    print ""
 
     reaction = "1{FUEL}"
-    print "===\nStarting reaction:\n" reaction
+    print "==="
+    print "Starting reaction:\n" reaction
+    print "==="
 
     while (1) {
         prev_reaction = reaction
         for (x in secondary) {
             reaction = substitute(reaction, x, reactants, products)
+            if (prev_reaction != reaction) {
+                print "After substitution iteration:"
+                print reaction
+            }
         }
-        print "After substitution iteration:"
-        print reaction
         if (prev_reaction == reaction) break
     }
-
-    print "===\nAfter last substitution:"
-    print reaction
 
     reaction = multiply(reaction)
     print "===\nAfter multiplication:"
