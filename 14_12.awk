@@ -25,6 +25,7 @@ function substitute(reaction, x, reactants, products, ___, i, new) {
         if (products[i] ~ x) x_sub = reactants[i]
     }
     if (!x_sub) return reaction
+    print "###", x_sub
 
     # start building a new reaction string...
     new = ""
@@ -55,7 +56,9 @@ function detect_multipliers(reaction, multipliers, ___, i) {
 
         if (RLENGTH == -1) break
 
-        multipliers[length(multipliers)] = substr(reaction, RSTART, RLENGTH - 1)
+        prefix = substr(reaction, RSTART, RLENGTH - 1)
+        gsub("\\(", "", prefix)
+        multipliers[length(multipliers)] = prefix
 
         reaction = substr(reaction, RSTART + RLENGTH)
     }
@@ -66,19 +69,23 @@ function detect_multipliers(reaction, multipliers, ___, i) {
 }
 
 # Detect the innermost parenthesized subterm in a given reaction
-function detect_subterm(reaction, pair, ___, opening, closing, i) {
+function detect_subterm(reaction, subterm, ___, i, opening, closing) {
     for (i = 1; i <= length(reaction); i++) {
         if (substr(reaction, i, 1) == "(") {
             opening[length(opening)] = i
-            #print "Opening at", i
-        } else if (substr(reaction, i, 1) == ")") {
-            closing[length(closing)] = i
-            #print "Closing at", i
+#           print "Opening at", i
         }
     }
-    pair["index"] = length(opening) - 1
-    pair["start"] = opening[length(opening) - 1] + 1
-    pair["length"] = closing[0] - pair["start"]
+    for (i = opening[length(opening) - 1]; i <= length(reaction); i++) {
+        if (substr(reaction, i, 1) == ")") {
+            closing = i
+#           print "Closing at", i
+            break
+        }
+    }
+    subterm["index"] = length(opening) - 1
+    subterm["start"] = opening[subterm["index"]] + 1
+    subterm["length"] = closing - subterm["start"]
 }
 
 # Multiply elements in all subterms in a given reaction by those subterms'
@@ -87,9 +94,10 @@ function multiply(reaction,
                  ___,
                  i, pair, multipliers, mult, subterm,
                  replace_what, replace_with, replace_from, replace_to) {
-    # FIRST MULTIPLY AWAY ALL PARENTHETIC SUBCLAUSES
+    while (1) {
+        print "Finding next multiplication target:"
+        print reaction
 
-    for (;;) {
         # detect the next number : subterm pair to be multiplied through
         detect_multipliers(reaction, multipliers)
         if (!length(multipliers)) break
@@ -114,10 +122,10 @@ function multiply(reaction,
         }
 
         # update the equation string
-        reaction =                                \
-            substr(reaction, 1, replace_from - 1) \
-            replace_with                          \
-            substr(reaction, replace_to)
+        reaction =                                         \
+            substr(reaction, 1, replace_from - 1)          \
+            replace_with                                   \
+            substr(reaction, replace_to, length(reaction))
 
         delete multipliers
         delete pair
@@ -209,11 +217,18 @@ END {
         for (x in secondary) {
             reaction = substitute(reaction, x, reactants, products)
         }
-        reaction = multiply(reaction)
+        print "After substitution iteration:"
+        print reaction
         if (prev_reaction == reaction) break
     }
-    print "===\nAfter substitution:"
+
+    print "===\nAfter last substitution:"
     print reaction
+
+    reaction = multiply(reaction)
+    print "===\nAfter multiplication:"
+    print reaction
+
     print "===\nAfter simplification:"
     simplify(reaction, simplified)
     for (i in simplified) {
@@ -222,44 +237,4 @@ END {
     print "===\nAfter finalization:"
     total = finalize(simplified, reactants, products)
     print "===\nPart 1:", total
-
-#   x = "{FUEL}"
-#   print "===\nAfter substitution for", x ":"
-#   reaction = substitute(reaction, x, reactants, products)
-#   print reaction
-#   print "\nAfter multiplication:"
-#   reaction = multiply(reaction)
-#   print reaction
-
-#   x = "{E}"
-#   print "===\nAfter substitution for", x ":"
-#   reaction = substitute(reaction, x, reactants, products)
-#   print reaction
-#   print "\nAfter multiplication:"
-#   reaction = multiply(reaction)
-#   print reaction
-
-#   x = "{D}"
-#   print "===\nAfter substitution for", x ":"
-#   reaction = substitute(reaction, x, reactants, products)
-#   print reaction
-#   print "\nAfter multiplication:"
-#   reaction = multiply(reaction)
-#   print reaction
-
-#   x = "{C}"
-#   print "===\nAfter substitution for", x ":"
-#   reaction = substitute(reaction, x, reactants, products)
-#   print reaction
-#   print "\nAfter multiplication:"
-#   reaction = multiply(reaction)
-#   print reaction
-#   print "\nAfter simplification:"
-#   simplify(reaction, simplified)
-#   for (i in simplified) {
-#       print i ":", simplified[i]
-#   }
-#   print "\nAfter finalization:"
-#   total = finalize(simplified, reactants, products)
-#   print "Part 1:", total
 }
