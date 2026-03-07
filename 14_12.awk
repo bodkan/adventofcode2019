@@ -19,7 +19,9 @@ function split_parts(str, parts) {
 
 # Substitute element x in a given reaction for the reactants that can produce
 # it and return a new reaction string
-function substitute(reaction, x, reactants, products, ___, i, new) {
+function substitute(reaction, x, reactants, products,
+                    ___,
+                    i, j, parts, p_amount, r_orig, r_amount, n, ratio_sub) {
     # find the product corresponding to the element being substituted
     for (i in products) {
         if (products[i] ~ x) {
@@ -29,9 +31,7 @@ function substitute(reaction, x, reactants, products, ___, i, new) {
 
             # then continue substituting for that element as long as it is present
             while (1) {
-                x_iter = x
-
-                match(reaction, "[0-9]+" x_iter)
+                match(reaction, "[0-9]+" x)
 
                 # (but only if there is any unsubstituted yet)
                 if (RLENGTH < 0) break
@@ -40,21 +40,19 @@ function substitute(reaction, x, reactants, products, ___, i, new) {
                 match(r_orig, "[0-9]+")
                 r_amount = int(substr(r_orig, RSTART, RLENGTH))
 
-                if (r_amount < p_amount) {
+                if (r_amount <= p_amount) {
                     n = 1
                 } else {
                     ratio = r_amount / p_amount
                     n = (ratio == int(ratio)) ? ratio : int(ratio) + 1
                 }
 
-                r_sub = n "(" reactants[i] ")"
-
                 # replace the original term with the substitution
-                i = index(reaction, r_orig)
+                j = index(reaction, r_orig)
                 reaction =                                                 \
-                    substr(reaction, 1, i - 1)                             \
-                    r_sub                                                  \
-                    substr(reaction, i + length(r_orig), length(reaction))
+                    substr(reaction, 1, j - 1)                             \
+                    n "(" reactants[i] ")"                                                  \
+                    substr(reaction, j + length(r_orig), length(reaction))
             }
         }
     }
