@@ -147,12 +147,18 @@ function multiply(reaction,
 
 # Aggregate multiple instances into element counts into a single atomic
 # term for each such element
-function simplify(reaction, simplified, ___, i, parts) {
+function simplify(reaction, ___, i, parts) {
     split(reaction, elements, "+")
-    for (i in elements) {
+    for(i in elements) {
         split_parts(elements[i], parts)
-        simplified[parts[1]] += parts[0]
+        counts[parts[1]] += parts[0]
     }
+    simplified = ""
+    for (i in counts) {
+        if (length(simplified) > 0) simplified = simplified "+"
+        simplified = simplified counts[i] i
+    }
+    return simplified
 }
 
 function finalize(amounts, reactants, products, ___, i, j, r_parts, p_parts, ratio, ore, total) {
