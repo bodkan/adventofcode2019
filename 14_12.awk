@@ -96,9 +96,7 @@ END {
                     print "  Don't produce from ORE just yet!"
                     finished[e] = 1
                 } else {
-                    needed =  factor * reactants[i, j, "amount"]
-                    amount = needed #- leftover[elem]
-#                   leftover[elem] += amount - needed
+                    amount = factor * reactants[i, j, "amount"]
                     future[elem] += amount
                     printf("  Adding %d%s to the solution...\n", amount, elem)
                 }
