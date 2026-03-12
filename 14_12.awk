@@ -77,7 +77,6 @@ END {
 
         # loop over every element in the current solution
         for (e in current) {
-            if (e == "ORE") continue
             # find the i-th reaction which produces this element
             for (i = 0; i < NR; i++) if (e == products[i, "element"]) break
 
@@ -93,9 +92,8 @@ END {
             for (j = 0; j < reactants[i, "length"]; j++) {
                 elem = reactants[i, j, "element"]
                 # skip the primary reactions until the very end of the process
-                if (elem == "ORE" && length(finished) < length(current)) {
+                if (elem == "ORE" && !final) {
                     print "  Don't produce from ORE just yet!"
-                    future[e] = current[e]
                     finished[e] = 1
                 } else {
                     needed =  factor * reactants[i, j, "amount"]
@@ -106,6 +104,17 @@ END {
                 }
             }
         }
+
+        if (length(future) == 0) {
+            final = 1
+            continue
+        }
+
+        for (e in future) if (e in current || e in finished) future[e] += current[e]
+
+        delete current
+        for (i in future) current[i] = future[i]
+        delete future
 
         print ""
         print "Finished elements:"
@@ -120,9 +129,7 @@ END {
         }
         print ""
 
-        delete current
-        for (i in future) current[i] = future[i]
-        delete future
+        if (final) break
     }
 
     print "Part 1:", current["ORE"]
