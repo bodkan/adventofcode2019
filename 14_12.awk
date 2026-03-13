@@ -84,7 +84,6 @@ END {
             # produce the required amount of that element
             ratio = current[e] / products[i, "amount"]
             factor = (ratio == int(ratio)) ? ratio : int(ratio) + 1
-
             printf("Producing %d%s (%fx => %dx):\n", current[e], e, ratio, factor)
 
             # go over each reactant for this product and add it to the future
@@ -100,6 +99,10 @@ END {
                     future[elem] += amount
                     printf("  Adding %d%s to the solution...\n", amount, elem)
                 }
+            }
+
+            if (!finished[e]) {
+                leftover[e] += factor * products[i, "amount"] - current[e]
             }
         }
 
