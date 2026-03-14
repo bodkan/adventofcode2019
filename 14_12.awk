@@ -78,10 +78,7 @@ END {
 
         # loop over every element in the current solution
         for (e in current) {
-            if (e == "ORE") {
-                future[e] += current[e]
-                continue
-            }
+            if (e == "ORE") continue
 
             # find the i-th reaction which produces this element
             for (i = 0; i < NR; i++) if (e == products[i, "element"]) break
@@ -103,6 +100,7 @@ END {
                 printf("  [Storing %d%s as leftovers from %d]\n",
                        excess, e, excess + current[e])
             }
+            delete current[e]
 
             # go over each reactant for this product and add it to the future
             # solution in the required amount
@@ -111,7 +109,7 @@ END {
                 needed = factor * reactants[i, j, "amount"]
                 discounted = needed - leftovers[elem]
                 if (discounted > 0) {
-                    future[elem] += discounted
+                    current[elem] += discounted
                     printf("  Adding %d%s to the solution...\n", discounted, elem)
                     if (needed > discounted) {
                         printf("  [Utilizing %d%s from leftovers below required %d]\n",
@@ -128,17 +126,6 @@ END {
             if (leftovers[e]) printf("%s%s ", leftovers[e], e)
         }
         print ""
-
-        print ""
-        print "Future elements:"
-        for (e in future) {
-            printf("%d%s ", future[e], e)
-        }
-        print "\n"
-
-        delete current
-        for (i in future) current[i] = future[i]
-        delete future
 
         if (length(current) == 1 && ("ORE" in current)) break
     }
