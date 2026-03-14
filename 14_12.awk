@@ -82,12 +82,9 @@ END {
 
             # compute how many times does the reaction need to be run to
             # produce the required amount of that element
-            ratio = (current[e] - leftovers[e]) / products[i, "amount"]
+            ratio = current[e] / products[i, "amount"]
             factor = (ratio == int(ratio)) ? ratio : int(ratio) + 1
-            printf("\nProducing %d%s (%fx => %dx):\n",
-                   (current[e] - leftovers[e]), e, ratio, factor)
-            if (leftovers[e] > 0)
-                printf("  [Utilizing %d%s from leftovers]\n", leftovers[e], e)
+            printf("\nProducing %d%s (%fx => %dx):\n", current[e], e, ratio, factor)
 
             # go over each reactant for this product and add it to the future
             # solution in the required amount
@@ -105,14 +102,11 @@ END {
             }
 
             if (!finished[e]) {
-                discounted = current[e] - leftovers[e]
-                leftovers[e] = leftovers[e] - (current[e] - discounted)
-                original = factor * products[i, "amount"]
-                if (discounted < original) {
-                    leftovers[e] += original - discounted
-                    printf("  [Storing %d%s as leftovers above required %d]\n",
-                           original - discounted, e, original)
-                }
+                excess = factor * products[i, "amount"] - current[e]
+                leftovers[e] += excess
+                print factor * products[i, "amount"], current[e]
+                printf("  [Storing %d%s as leftovers above required %d]\n",
+                           excess, e, current[e])
             }
         }
 
