@@ -41,8 +41,7 @@ function split_parts(str, parts) {
 END {
     current["FUEL"] = 1
 
-    #for (step = 0; step < 5; step++) {
-    while (!("ORE" in current)) {
+    for (;;) {
         print "====="
         print "Secondary reactions:"
         for (i = 0; i < NR; i++) {
@@ -77,6 +76,11 @@ END {
 
         # loop over every element in the current solution
         for (e in current) {
+            if (e == "ORE") {
+                future[e] += current[e]
+                continue
+            }
+
             # find the i-th reaction which produces this element
             for (i = 0; i < NR; i++) if (e == products[i, "element"]) break
 
@@ -86,36 +90,30 @@ END {
             factor = (ratio == int(ratio)) ? ratio : int(ratio) + 1
             printf("\nProducing %d%s (%fx => %dx):\n", current[e], e, ratio, factor)
 
+            excess = factor * products[i, "amount"] - current[e]
+            if (excess > 0) {
+                leftovers[e] += excess
+                printf("  [Storing %d%s as leftovers above required %d]\n",
+                       excess, e, excess + current[e])
+            }
+
             # go over each reactant for this product and add it to the future
             # solution in the required amount
             for (j = 0; j < reactants[i, "length"]; j++) {
                 elem = reactants[i, j, "element"]
-                # skip the primary reactions until the very end of the process
-                if (elem == "ORE" && !final) {
-                    print "  Don't produce from ORE just yet!"
-                    finished[e] = 1
-                } else {
-                    amount = factor * reactants[i, j, "amount"]
-                    future[elem] += amount
-                    printf("  Adding %d%s to the solution...\n", amount, elem)
+                needed = factor * reactants[i, j, "amount"]
+                discounted = needed - leftovers[elem]
+                if (discounted > 0) {
+                    future[elem] += discounted
+                    printf("  Adding %d%s to the solution...\n", discounted, elem)
+                    if (needed > discounted) {
+                        printf("  [Utilizing %d%s from leftovers below required %d]\n",
+                               needed - discounted, elem, needed)
+                        leftovers[elem] -= (needed - discounted)
+                    }
                 }
             }
-
-            if (!finished[e]) {
-                excess = factor * products[i, "amount"] - current[e]
-                leftovers[e] += excess
-                print factor * products[i, "amount"], current[e]
-                printf("  [Storing %d%s as leftovers above required %d]\n",
-                           excess, e, current[e])
-            }
         }
-
-        if (length(future) == 0) {
-            final = 1
-            continue
-        }
-
-        for (e in future) if (e in current || e in finished) future[e] += current[e]
 
         print ""
         print "Finished elements:"
@@ -140,7 +138,7 @@ END {
         for (i in future) current[i] = future[i]
         delete future
 
-        if (final) break
+        if (length(current) == 1 && ("ORE" in current)) break
     }
 
     print "Part 1:", current["ORE"]
