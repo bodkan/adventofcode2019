@@ -41,27 +41,29 @@ function split_parts(str, parts) {
 END {
     current["FUEL"] = 1
 
-    for (;;) {
+    for (step = 1; ; step++) {
         print "====="
-        print "Secondary reactions:"
-        for (i = 0; i < NR; i++) {
-            if (reactants[i, 0, "element"] == "ORE") continue
-            for (j = 0; j < reactants[i, "length"]; j++) {
-                printf("%d%s ", reactants[i, j, "amount"], reactants[i, j, "element"])
-            }
-            printf("=> %d%s\n", products[i, "amount"], products[i, "element"])
-        }
-        print ""
+        print "Step", step
+        print "====="
+#       print "Primary reactions:"
+#       for (i = 0; i < NR; i++) {
+#           if (reactants[i, 0, "element"] != "ORE") continue
+#           for (j = 0; j < reactants[i, "length"]; j++) {
+#               printf("%d%s ", reactants[i, j, "amount"], reactants[i, j, "element"])
+#           }
+#           printf("=> %d%s\n", products[i, "amount"], products[i, "element"])
+#       }
+#       print ""
 
-        print "Primary reactions:"
-        for (i = 0; i < NR; i++) {
-            if (reactants[i, 0, "element"] != "ORE") continue
-            for (j = 0; j < reactants[i, "length"]; j++) {
-                printf("%d%s ", reactants[i, j, "amount"], reactants[i, j, "element"])
-            }
-            printf("=> %d%s\n", products[i, "amount"], products[i, "element"])
-        }
-        print ""
+#       print "Secondary reactions:"
+#       for (i = 0; i < NR; i++) {
+#           if (reactants[i, 0, "element"] == "ORE") continue
+#           for (j = 0; j < reactants[i, "length"]; j++) {
+#               printf("%d%s ", reactants[i, j, "amount"], reactants[i, j, "element"])
+#           }
+#           printf("=> %d%s\n", products[i, "amount"], products[i, "element"])
+#       }
+#       print ""
 
         print "Current elements:"
         for (e in current) {
@@ -89,11 +91,16 @@ END {
             ratio = current[e] / products[i, "amount"]
             factor = (ratio == int(ratio)) ? ratio : int(ratio) + 1
             printf("\nProducing %d%s (%fx => %dx):\n", current[e], e, ratio, factor)
+            printf("  From: ")
+            for (j = 0; j < reactants[i, "length"]; j++) {
+                printf("%d%s ", reactants[i, j, "amount"], reactants[i, j, "element"])
+            }
+            printf("=> %d%s\n", products[i, "amount"], products[i, "element"])
 
             excess = factor * products[i, "amount"] - current[e]
             if (excess > 0) {
                 leftovers[e] += excess
-                printf("  [Storing %d%s as leftovers above required %d]\n",
+                printf("  [Storing %d%s as leftovers from %d]\n",
                        excess, e, excess + current[e])
             }
 
@@ -115,18 +122,19 @@ END {
             }
         }
 
-        print "\n"
-        print "Future elements:"
-        for (e in future) {
-            printf("%d%s ", future[e], e)
-        }
-
-        print "\n"
+        print ""
         print "Leftover elements:"
         for (e in leftovers) {
             if (leftovers[e]) printf("%s%s ", leftovers[e], e)
         }
         print ""
+
+        print ""
+        print "Future elements:"
+        for (e in future) {
+            printf("%d%s ", future[e], e)
+        }
+        print "\n"
 
         delete current
         for (i in future) current[i] = future[i]
