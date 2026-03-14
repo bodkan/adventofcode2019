@@ -39,9 +39,9 @@ function split_parts(str, parts) {
 }
 
 END {
-    current["FUEL"] = 1
+    solution["FUEL"] = 1
 
-    for (step = 1; ; step++) {
+    for (;;) {
         print "====="
         print "Step", step
         print "====="
@@ -65,9 +65,9 @@ END {
 #       }
 #       print ""
 
-        print "Current elements:"
-        for (e in current) {
-            printf("%d%s ", current[e], e)
+        print "Current solution:"
+        for (e in solution) {
+            printf("%d%s ", solution[e], e)
         }
         print "\n"
         print "Leftover elements:"
@@ -76,31 +76,28 @@ END {
         }
         print ""
 
-        # loop over every element in the current solution
-        for (e in current) {
+        # replace every element in the current solution with necessary reactants
+        for (e in solution) {
+            # ORE is the initial reactant which will remain in the solution
+            # until the very end of the reaction
             if (e == "ORE") continue
 
-            # find the i-th reaction which produces this element
+            # find the i-th reaction which produces the current element
             for (i = 0; i < NR; i++) if (e == products[i, "element"]) break
 
             # compute how many times does the reaction need to be run to
             # produce the required amount of that element
-            ratio = current[e] / products[i, "amount"]
+            ratio = solution[e] / products[i, "amount"]
             factor = (ratio == int(ratio)) ? ratio : int(ratio) + 1
-            printf("\nProducing %d%s (%fx => %dx):\n", current[e], e, ratio, factor)
+            printf("\nProducing %d%s (%fx => %dx):\n", solution[e], e, ratio, factor)
             printf("  From: ")
             for (j = 0; j < reactants[i, "length"]; j++) {
                 printf("%d%s ", reactants[i, j, "amount"], reactants[i, j, "element"])
             }
             printf("=> %d%s\n", products[i, "amount"], products[i, "element"])
 
-            excess = factor * products[i, "amount"] - current[e]
-            if (excess > 0) {
-                leftovers[e] += excess
-                printf("  [Storing %d%s as leftovers from %d]\n",
-                       excess, e, excess + current[e])
-            }
-            delete current[e]
+            leftovers[e] += factor * products[i, "amount"] - solution[e]
+            delete solution[e]
 
             # go over each reactant for this product and add it to the future
             # solution in the required amount
@@ -109,7 +106,7 @@ END {
                 needed = factor * reactants[i, j, "amount"]
                 discounted = needed - leftovers[elem]
                 if (discounted > 0) {
-                    current[elem] += discounted
+                    solution[elem] += discounted
                     printf("  Adding %d%s to the solution...\n", discounted, elem)
                     if (needed > discounted) {
                         printf("  [Utilizing %d%s from leftovers below required %d]\n",
@@ -127,8 +124,8 @@ END {
         }
         print ""
 
-        if (length(current) == 1 && ("ORE" in current)) break
+        if (length(solution) == 1 && ("ORE" in solution)) break
     }
 
-    print "Part 1:", current["ORE"]
+    print "Part 1:", solution["ORE"]
 }
