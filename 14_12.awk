@@ -17,30 +17,9 @@ function split_parts(str, parts) {
     parts["element"] = substr(str, RLENGTH + 1)
 }
 
-# remove all spaces and store reactants (left sides of each substitution)
-# and products (right sides) in two arrays, each preceded by their
-# stoichiometric numbers
-{
-    gsub(" ", "")
-
-    # get all reactants ...
-    split($1, tokens, ",")
-    reactants[NR - 1, "length"] = length(tokens)
-    for (i = 1; i <= length(tokens); i++) {
-        split_parts(tokens[i], pair)
-        reactants[NR - 1, i - 1, "amount"] = pair["amount"]
-        reactants[NR - 1, i - 1, "element"] = pair["element"]
-    }
-
-    # ... and their products
-    split_parts($2, pair)
-    products[NR - 1, "amount"] = pair["amount"]
-    products[NR - 1, "element"] = pair["element"]
-}
-
-END {
-    solution["FUEL"] = 1
-
+function compute_ore(solution,
+                     ___,
+                     e, i, ratio, factor, leftovers, reactant, needed, added) {
     for (;;) {
         # replace every element in the current solution with necessary reactants
         for (e in solution) {
@@ -80,5 +59,31 @@ END {
         if (length(solution) == 1 && ("ORE" in solution)) break
     }
 
-    print "Part 1:", solution["ORE"]
+    return solution["ORE"]
+}
+
+# remove all spaces and store reactants (left sides of each substitution)
+# and products (right sides) in two arrays, each preceded by their
+# stoichiometric numbers
+{
+    gsub(" ", "")
+
+    # get all reactants ...
+    split($1, tokens, ",")
+    reactants[NR - 1, "length"] = length(tokens)
+    for (i = 1; i <= length(tokens); i++) {
+        split_parts(tokens[i], pair)
+        reactants[NR - 1, i - 1, "amount"] = pair["amount"]
+        reactants[NR - 1, i - 1, "element"] = pair["element"]
+    }
+
+    # ... and their products
+    split_parts($2, pair)
+    products[NR - 1, "amount"] = pair["amount"]
+    products[NR - 1, "element"] = pair["element"]
+}
+
+END {
+    solution["FUEL"] = 1
+    print "Part 1:", compute_ore(solution)
 }
