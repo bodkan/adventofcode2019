@@ -115,12 +115,6 @@ END {
             }
         }
 
-        print ""
-        print "Finished elements:"
-        for (e in finished) {
-            printf("%s ", e)
-        }
-
         print "\n"
         print "Future elements:"
         for (e in future) {
