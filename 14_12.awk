@@ -7,19 +7,13 @@
 
 BEGIN { FS = "=>" }
 
-
-# Split a "<number>{<name>}" element of a reaction into a "tuple"
-function split_parts(str, parts) {
-    match(str, "^[0-9]+")
-    # amount of an element
-    parts["amount"] = substr(str, 1, RLENGTH)
-    # name of that element
-    parts["element"] = substr(str, RLENGTH + 1)
-}
-
-function compute_ore(solution,
+# Compute how much ORE is needed to produce a given amount of a given
+# element (FUEL in the puzzle description)
+function compute_ore(element, amount,
                      ___,
-                     e, i, ratio, factor, leftovers, reactant, needed, added) {
+                     solution, e, i, ratio, factor, leftovers, reactant, needed, added) {
+    solution[element] = amount
+
     for (;;) {
         # replace every element in the current solution with necessary reactants
         for (e in solution) {
@@ -62,7 +56,16 @@ function compute_ore(solution,
     return solution["ORE"]
 }
 
-# remove all spaces and store reactants (left sides of each substitution)
+# Split a "<number>{<name>}" element of a reaction into a "tuple"
+function split_parts(str, parts) {
+    match(str, "^[0-9]+")
+    # amount of an element
+    parts["amount"] = substr(str, 1, RLENGTH)
+    # name of that element
+    parts["element"] = substr(str, RLENGTH + 1)
+}
+
+# Remove all spaces and store reactants (left sides of each substitution)
 # and products (right sides) in two arrays, each preceded by their
 # stoichiometric numbers
 {
@@ -84,6 +87,37 @@ function compute_ore(solution,
 }
 
 END {
-    solution["FUEL"] = 1
-    print "Part 1:", compute_ore(solution)
+    ##############################
+    # Part 1
+    #
+    print "Part 1:", compute_ore("FUEL", 1)
+
+    ##############################
+    # Part 2
+    #
+    # (binary search with unknown upper bound)
+    #
+
+    # first determine the fuel upper bound
+    max = 1
+    while (compute_ore("FUEL", max) < 1000000000000) {
+        max *= 2
+    }
+
+    # then determine the exact maximum fuel possible using a standard
+    # binary search algorithm
+    min = 1
+    while (min <= max) {
+        mid = (min + max) / 2
+
+        ore = compute_ore("FUEL", mid)
+
+        if (ore > 1000000000000) {
+            max = mid - 1
+        } else {
+            min = mid + 1
+        }
+    }
+
+    print "Part 2:", sprintf("%d", min)
 }
