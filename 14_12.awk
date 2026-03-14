@@ -42,87 +42,40 @@ END {
     solution["FUEL"] = 1
 
     for (;;) {
-        print "====="
-        print "Step", step
-        print "====="
-#       print "Primary reactions:"
-#       for (i = 0; i < NR; i++) {
-#           if (reactants[i, 0, "element"] != "ORE") continue
-#           for (j = 0; j < reactants[i, "length"]; j++) {
-#               printf("%d%s ", reactants[i, j, "amount"], reactants[i, j, "element"])
-#           }
-#           printf("=> %d%s\n", products[i, "amount"], products[i, "element"])
-#       }
-#       print ""
-
-#       print "Secondary reactions:"
-#       for (i = 0; i < NR; i++) {
-#           if (reactants[i, 0, "element"] == "ORE") continue
-#           for (j = 0; j < reactants[i, "length"]; j++) {
-#               printf("%d%s ", reactants[i, j, "amount"], reactants[i, j, "element"])
-#           }
-#           printf("=> %d%s\n", products[i, "amount"], products[i, "element"])
-#       }
-#       print ""
-
-        print "Current solution:"
-        for (e in solution) {
-            printf("%d%s ", solution[e], e)
-        }
-        print "\n"
-        print "Leftover elements:"
-        for (e in leftovers) {
-            if (leftovers[e]) printf("%s%s ", leftovers[e], e)
-        }
-        print ""
-
         # replace every element in the current solution with necessary reactants
         for (e in solution) {
-            # ORE is the initial reactant which will remain in the solution
-            # until the very end of the reaction
+            # ORE will remain in the solution until the very end
             if (e == "ORE") continue
 
             # find the i-th reaction which produces the current element
             for (i = 0; i < NR; i++) if (e == products[i, "element"]) break
 
             # compute how many times does the reaction need to be run to
-            # produce the required amount of that element
+            # produce the required amount of the current element
             ratio = solution[e] / products[i, "amount"]
             factor = (ratio == int(ratio)) ? ratio : int(ratio) + 1
-            printf("\nProducing %d%s (%fx => %dx):\n", solution[e], e, ratio, factor)
-            printf("  From: ")
-            for (j = 0; j < reactants[i, "length"]; j++) {
-                printf("%d%s ", reactants[i, j, "amount"], reactants[i, j, "element"])
-            }
-            printf("=> %d%s\n", products[i, "amount"], products[i, "element"])
 
+            # add potential leftover products for the current product...
             leftovers[e] += factor * products[i, "amount"] - solution[e]
+            # ... and remove the substituted amount from the solution because
+            # it will be replaced below
             delete solution[e]
 
-            # go over each reactant for this product and add it to the future
-            # solution in the required amount
+            # go over each reactant for this product and add it to the solution
             for (j = 0; j < reactants[i, "length"]; j++) {
-                elem = reactants[i, j, "element"]
+                reactant = reactants[i, j, "element"]
+                # compute how much of the reactant is needed to get the product,
+                # taking into account reactant leftovers available
                 needed = factor * reactants[i, j, "amount"]
-                discounted = needed - leftovers[elem]
-                if (discounted > 0) {
-                    solution[elem] += discounted
-                    printf("  Adding %d%s to the solution...\n", discounted, elem)
-                    if (needed > discounted) {
-                        printf("  [Utilizing %d%s from leftovers below required %d]\n",
-                               needed - discounted, elem, needed)
-                        leftovers[elem] -= (needed - discounted)
+                added = needed - leftovers[reactant]
+                if (added > 0) {
+                    solution[reactant] += added
+                    if (needed > added) {
+                        leftovers[reactant] -= (needed - added)
                     }
                 }
             }
         }
-
-        print ""
-        print "Leftover elements:"
-        for (e in leftovers) {
-            if (leftovers[e]) printf("%s%s ", leftovers[e], e)
-        }
-        print ""
 
         if (length(solution) == 1 && ("ORE" in solution)) break
     }
