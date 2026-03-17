@@ -100,6 +100,8 @@ function detect_cross(crosses, dir1, ax, ay, bx, by, dir2, cx, cy, dx, dy, ___, 
 
 function detect_crosses(crosses, wires, start_dirs,
                         ___, i, j, curr_dir1, curr_dir2, next_dir1, next_dir2) {
+    delete crosses
+
     # for each segment of wire #1 ...
     curr_dir1 = start_dirs[1]
     for (i = 0; i < NF; i++) {

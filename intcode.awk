@@ -169,6 +169,8 @@ function execute_program(program, inputs, state, execution,
     }
 
     for (;;) {
+        delete parsed; delete args; delete modes
+
         parse_instruction(state["pointer"], program, parsed, args, modes, base)
         state["pointer"] = parsed["pointer"]
         opcode = parsed["opcode"]
@@ -241,8 +243,6 @@ function execute_program(program, inputs, state, execution,
                 exit
             }
         }
-
-        delete parsed; delete args; delete modes
 
         if (DEBUG >= 2) print "-----"
     }
