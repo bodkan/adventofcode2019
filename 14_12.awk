@@ -1,4 +1,4 @@
-#! /usr/bin/awk -f
+#!/usr/bin/env awk -f
 
 # My solution to this puzzle is implemented as a string-based
 # term-rewriting algorithm, starting from a term "1FUEL" and then

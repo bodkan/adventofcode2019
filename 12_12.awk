@@ -1,4 +1,4 @@
-#! /usr/bin/awk -f
+#!/usr/bin/env awk -f
 
 function abs(x) {
     return x < 0 ? -x : x

@@ -31,6 +31,6 @@ else
     echo "Data saved in ${data_path}"
 fi
 
-echo "#! /usr/bin/awk -f" > ${script_path}
+echo "#!/usr/bin/env awk -f" > ${script_path}
 chmod +x ${script_path}
 

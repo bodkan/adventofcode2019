@@ -1,4 +1,4 @@
-#! /usr/bin/awk -f intcode.awk -f
+#!/usr/bin/env awk -f intcode.awk -f
 
 BEGIN {
     read_program(program)
