@@ -3,25 +3,24 @@
 BEGIN {
     read_program(program)
 
-    MOVE["north"] = 1
-    MOVE["south"] = 2
-    MOVE["west"]  = 3
-    MOVE["east"]  = 4
+    MOVE["NORTH"] = 1
+    MOVE["SOUTH"] = 2
+    MOVE["WEST"] = 3
+    MOVE["EAST"] = 4
 
-    STATUS["wall"]   = 0
-    STATUS["empty"]  = 1
-    STATUS["target"] = 2
+    WALL   = 0
+    EMPTY  = 1
+    TARGET = 2
 
-    CHAR[STATUS["wall"]]   = "#"
-    CHAR[STATUS["empty"]]  = "."
-    CHAR[STATUS["target"]] = "o"
+    ELEMENT[WALL]   = "#"
+    ELEMENT[EMPTY]  = "."
+    ELEMENT[TARGET] = "o"
 }
 
-function draw_map(map, i, j, ___, parts, xy, x, y, dim) {
-    # get the dimensions of the "game screen" array for printing
+function draw_map(map, i, j, ___, coord, dim, xy, x, y, char) {
+    # get the dimensions of the map explored during recursive search
     for (coord in map) {
-        split(coord, parts, "_")
-        split(parts[1], xy, ":")
+        split(coord, xy, ":")
         if (xy[1] <= dim["x1"]) dim["x1"] = xy[1]
         if (xy[1] >= dim["x2"]) dim["x2"] = xy[1]
         if (xy[2] <= dim["y1"]) dim["y1"] = xy[2]
@@ -35,8 +34,8 @@ function draw_map(map, i, j, ___, parts, xy, x, y, dim) {
                 char = "R"
             } else if (x == 0 && y == 0) {
                 char = "S"
-            } else if ((x  ":" y "_n") in map) {
-                char = map[x ":" y "_char"]
+            } else if ((x  ":" y ":" "element") in map) {
+                char = ELEMENT[map[x ":" y ":" "element"]]
             } else {
                 char = " "
             }
@@ -47,62 +46,48 @@ function draw_map(map, i, j, ___, parts, xy, x, y, dim) {
     print ""
 }
 
-function search(robot, map, steps, n, pointer, x, y, ___, dir, r, s, i, x_, y_) {
-    printf("===\nCurrent coordinate: %d,%d\n", x, y)
-
+# Recursively (and exhaustingly) explore the map using the robot until
+# the oxygen system is found
+function search(robot, map, best, current, pointer, x, y, ___, dir, r, s, i, x_, y_) {
     for (dir in MOVE) {
-        printf("\nExploring direction: %s\n", dir)
+        # compute the next coordinate to potentially move to ...
+        if      (dir == "NORTH") { x_ = x;     y_ = y + 1 }
+        else if (dir == "SOUTH") { x_ = x;     y_ = y - 1 }
+        else if (dir == "WEST")  { x_ = x - 1; y_ = y }
+        else if (dir == "EAST")  { x_ = x + 1; y_ = y }
 
-        if      (dir == "north") { x_ = x;     y_ = y + 1 }
-        else if (dir == "south") { x_ = x;     y_ = y - 1 }
-        else if (dir == "west")  { x_ = x - 1; y_ = y }
-        else if (dir == "east")  { x_ = x + 1; y_ = y }
-        else { print "Invalid direction", dir; exit -1 }
+        # ... but only move to that coordinate if it hasn't been already reached
+        if ((x_ ":" y_ ":" "n") in map && map[x_ ":" y_ ":" "n"] <= current) continue
 
-        if ((x_ ":" y_ "_n") in map && map[x_ ":" y_ "_n"] <= n) {
-            printf("Already visited %d,%d at %d steps (less than %d)!\n",
-                   x_, y_, map[x_ ":" y_ "_n"], n)
-            continue
-        }
-
-        # initialize robot's program for a new attempt
+        # initialize the robot's program for the next step
         delete r; delete s; delete i
         copy_program(robot, r)
         s["pointer"] = pointer
         i[0] = MOVE[dir]
 
         execute_program(r, i, s, "pause")
+        status = s["output"]
 
-        map[x_ ":" y_ "_char"] = CHAR[s["output"]]
-        map[x_ ":" y_ "_n"] = n + 1
+        map[x_ ":" y_ ":" "element"] = status
+        map[x_ ":" y_ ":" "n"] = current
 
-        printf("Next coordinate %d,%d contains %s\n",
-           x_, y_, CHAR[s["output"]])
-
-        draw_map(map, x, y)
-
-        if      (s["output"] == STATUS["wall"])   { print "Hit a wall!"; continue }
-        else if (s["output"] == STATUS["target"]) {
-            print "Found target!";
-            steps[length(steps)] = n + 1
-        } else if (s["output"] == STATUS["empty"]) {
-            print "No target yet, moving on..."
-            search(r, map, steps, n + 1, s["pointer"], x_, y_)
-        } else {
-            print "Invalid status", s["output"]
-            exit -1
+        if      (status == WALL)   { continue }
+        else if (status == TARGET) { return current }
+        else if (status == EMPTY)  {
+            result = search(r, map, best, current + 1, s["pointer"], x_, y_)
+            if (result < best) best = result
         }
     }
+
+    return best
 }
 
 END {
-#   inputs[0] = MOVE["north"]
-#   execute_program(program, inputs, status, "pause")
-#   print status["output"]
-#   print status["halted"]
-    map[0 ":" 0 "_char"] = "."
-    map[0 ":" 0 "_n"] = 0
-    search(program, map, steps, 0, 0, 0, 0)
-    for (i = 0; i < length(steps); i++) printf("%d ", steps[i])
-    print "Part 1:", length(steps)
+    # start the robot from an empty square at the (0, 0) coordinate
+    map[0 ":" 0 ":" "element"] = EMPTY
+    map[0 ":" 0 ":" "steps"] = 0
+
+    steps = search(program, map, "INF", 1, 0, 0, 0)
+    print "Part 1:", steps
+    draw_map(map)
 }
