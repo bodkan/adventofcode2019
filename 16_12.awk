@@ -44,7 +44,7 @@ END {
     for (phase = 1; phase <= 100; phase++) {
         for (i = 1; i <= NF; i++) {
             updated[i] = 0
-            for (j = 1; j <= NF; j++) {
+            for (j = i; j <= NF; j++) {
                 updated[i] += patterns[i, j] * signal[j]
             }
             split(updated[i], chars, "")
