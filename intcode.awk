@@ -163,7 +163,9 @@ function execute_program(program, inputs, state, execution,
     if (DEBUG >= 2) {
         print "Initial pointer value:", state["pointer"]
         print "Initial number of inputs:", length(inputs)
-        printf("Initial state of memory: ")
+        printf("Initial input values: ")
+        for (i = 0; i < length(inputs); i++) printf("%d ", inputs[i])
+        printf("\nInitial state of memory: ")
         print_program(program)
         print "====="
     }
@@ -206,7 +208,7 @@ function execute_program(program, inputs, state, execution,
             } else if (opcode == OPCODE["OUTP"]) {
 
                 state["output"] = get(0, args, modes, program, base, "lhs")
-                delete inputs
+                delete inputs # TODO: Check that this 'input reset' is really needed
                 # allow not suspending to keep older IntCode puzzles working
                 if (execution == "pause") return
 
