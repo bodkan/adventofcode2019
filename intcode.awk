@@ -1,3 +1,14 @@
+# Virtual machine for the IntCode computer architecture featured in
+# Advent of Code 2019 (a von Neumann-style architecture with unbounded
+# memory)
+#
+# There are three main "user-facing" functions:
+#   - read_program    -- reads and parses an IntCode program from a file
+#   - execute_program -- executes the program
+#   - copy_program    -- makes a copy of the program memory
+#   - print_program   -- prints a list of code/data values in the memory
+#
+
 BEGIN {
     # assign symbolic name to each opcode value
     OPCODE["ADD"]  = 1
@@ -44,112 +55,6 @@ BEGIN {
     MODE[0] = "ADDR"
     MODE[1] = "VAL"
     MODE[2] = "REL"
-}
-
-# Parse the next instruction and its operands starting from the given pointer
-# to the current state of the program memory. Return the new pointer and the
-# opcode in the 'parsed' array, argument values in the 'args' array, and the
-# memory/value modes of the arguments in the 'modes' array.
-function parse_instruction(pointer, program, parsed, args, modes, base,
-                           ___, value, opcode, arity, i, modes_number, modes_parts, n) {
-    # memory modes / opcode value
-    value = program[pointer]
-
-    # opcode is in the last two bits
-    opcode = value % 100
-    arity = ARITY[opcode]
-
-    if (DEBUG >= 2) {
-        print "Parsing next instruction block:"
-        printf("- program pointer: %d\n", pointer)
-        printf("- memory block:")
-        for (i = pointer; i < pointer + 1 + arity; i++) {
-            printf(" %d", program[i])
-        }
-    }
-
-    if (opcode == OPCODE["HALT"]) {
-        args[0] = "NONE"
-        modes[0] = "NONE"
-    } else {
-        # modes are in the bits before the last two (opcode) bits
-        modes_number = int(value / 100)
-
-        # if given, split the modes number into an array of individual bits
-        if (modes_number) {
-            split(modes_number, modes_parts, "")
-            for (i in modes_parts) {
-                modes[i - 1] = modes_parts[i]
-            }
-        }
-
-        # missing modes are automatically assumed to be in ADDR mode so
-        # prepend them in front of modes already in the instruction
-        if (length(modes) < arity) {
-            # first shift modes already given
-            n = length(modes)
-            for (i = n - 1; i >= 0; i--) {
-                modes[(arity - n) + i] = modes[i]
-                delete modes[i]
-            }
-
-            # then prepend a required number of ADDR modes
-            n = length(modes)
-            for (i = 0; i < arity - n; i++) {
-                modes[i] = MODE["ADDR"]
-            }
-        }
-
-        # opcodes for 'assignment' instructions will have the mode of the
-        # final argument as VAL unless already given as mode REL
-        if (modes[0] != MODE["REL"] && (  \
-                opcode == OPCODE["ADD"]   \
-             || opcode == OPCODE["MULT"]  \
-             || opcode == OPCODE["INP"]   \
-             || opcode == OPCODE["LT"]    \
-             || opcode == OPCODE["EQ"])) {
-            modes[0] = MODE["VAL"]
-        }
-
-        # get values of arguments given their modes, then reverse the
-        # order of the modes as originally specified
-        n = length(modes)
-        for (i = 0; i < n; i++) {
-            args[i] = program[pointer + i + 1]
-            if (i < n / 2) {
-                tmp = modes[i]
-                modes[i] = modes[n - i - 1]
-                modes[n - i - 1] = tmp
-            }
-        }
-    }
-
-    parsed["pointer"] = pointer + 1 + arity
-    parsed["opcode"] = opcode
-
-    if (DEBUG >= 2) {
-        print "\nParsed instruction data:"
-        printf("- opcode: %d/%s\n", parsed["opcode"], OPCODE[parsed["opcode"]])
-        printf("- arguments: ")
-        for (i = 0; i < length(args); i++) {
-            printf("(value %d, mode %d/%s) ", args[i], modes[i], MODE[modes[i]])
-        }
-        printf("\n- updated pointer: %d", parsed["pointer"])
-        printf("\n- relative base: %d\n", base)
-    }
-}
-
-# Extract the value of the i-th argument in the program memory depending
-# on its memory mode 
-function get(i, args, modes, program, base, type) {
-    if      (modes[i] == MODE["VAL"])                  return args[i]
-    else if (modes[i] == MODE["ADDR"])                 return program[args[i]]
-    else if (modes[i] == MODE["REL"] && type == "rhs") return args[i] + base
-    else if (modes[i] == MODE["REL"] && type == "lhs") return program[args[i] + base]
-    else {
-        printf("Invalid memory mode '%d'!", modes[i])
-        exit
-    }
 }
 
 # Execute the program stored in the provided memory block
@@ -281,3 +186,110 @@ function print_program(program, ___, i) {
     }
     print ""
 }
+
+# Parse the next instruction and its operands starting from the given pointer
+# to the current state of the program memory. Return the new pointer and the
+# opcode in the 'parsed' array, argument values in the 'args' array, and the
+# memory/value modes of the arguments in the 'modes' array.
+function parse_instruction(pointer, program, parsed, args, modes, base,
+                           ___, value, opcode, arity, i, modes_number, modes_parts, n) {
+    # memory modes / opcode value
+    value = program[pointer]
+
+    # opcode is in the last two bits
+    opcode = value % 100
+    arity = ARITY[opcode]
+
+    if (DEBUG >= 2) {
+        print "Parsing next instruction block:"
+        printf("- program pointer: %d\n", pointer)
+        printf("- memory block:")
+        for (i = pointer; i < pointer + 1 + arity; i++) {
+            printf(" %d", program[i])
+        }
+    }
+
+    if (opcode == OPCODE["HALT"]) {
+        args[0] = "NONE"
+        modes[0] = "NONE"
+    } else {
+        # modes are in the bits before the last two (opcode) bits
+        modes_number = int(value / 100)
+
+        # if given, split the modes number into an array of individual bits
+        if (modes_number) {
+            split(modes_number, modes_parts, "")
+            for (i in modes_parts) {
+                modes[i - 1] = modes_parts[i]
+            }
+        }
+
+        # missing modes are automatically assumed to be in ADDR mode so
+        # prepend them in front of modes already in the instruction
+        if (length(modes) < arity) {
+            # first shift modes already given
+            n = length(modes)
+            for (i = n - 1; i >= 0; i--) {
+                modes[(arity - n) + i] = modes[i]
+                delete modes[i]
+            }
+
+            # then prepend a required number of ADDR modes
+            n = length(modes)
+            for (i = 0; i < arity - n; i++) {
+                modes[i] = MODE["ADDR"]
+            }
+        }
+
+        # opcodes for 'assignment' instructions will have the mode of the
+        # final argument as VAL unless already given as mode REL
+        if (modes[0] != MODE["REL"] && (  \
+                opcode == OPCODE["ADD"]   \
+             || opcode == OPCODE["MULT"]  \
+             || opcode == OPCODE["INP"]   \
+             || opcode == OPCODE["LT"]    \
+             || opcode == OPCODE["EQ"])) {
+            modes[0] = MODE["VAL"]
+        }
+
+        # get values of arguments given their modes, then reverse the
+        # order of the modes as originally specified
+        n = length(modes)
+        for (i = 0; i < n; i++) {
+            args[i] = program[pointer + i + 1]
+            if (i < n / 2) {
+                tmp = modes[i]
+                modes[i] = modes[n - i - 1]
+                modes[n - i - 1] = tmp
+            }
+        }
+    }
+
+    parsed["pointer"] = pointer + 1 + arity
+    parsed["opcode"] = opcode
+
+    if (DEBUG >= 2) {
+        print "\nParsed instruction data:"
+        printf("- opcode: %d/%s\n", parsed["opcode"], OPCODE[parsed["opcode"]])
+        printf("- arguments: ")
+        for (i = 0; i < length(args); i++) {
+            printf("(value %d, mode %d/%s) ", args[i], modes[i], MODE[modes[i]])
+        }
+        printf("\n- updated pointer: %d", parsed["pointer"])
+        printf("\n- relative base: %d\n", base)
+    }
+}
+
+# Extract the value of the i-th argument in the program memory depending
+# on its memory mode 
+function get(i, args, modes, program, base, type) {
+    if      (modes[i] == MODE["VAL"])                  return args[i]
+    else if (modes[i] == MODE["ADDR"])                 return program[args[i]]
+    else if (modes[i] == MODE["REL"] && type == "rhs") return args[i] + base
+    else if (modes[i] == MODE["REL"] && type == "lhs") return program[args[i] + base]
+    else {
+        printf("Invalid memory mode '%d'!", modes[i])
+        exit
+    }
+}
+
