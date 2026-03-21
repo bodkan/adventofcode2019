@@ -80,3 +80,8 @@ day=$(printf %02d 15)
 echo -e "day ${day}\n======"
 ./${day}_12.awk data/${day}.txt
 echo
+
+day=$(printf %02d 16)
+echo -e "day ${day}\n======"
+./${day}_12.awk data/${day}.txt
+echo
