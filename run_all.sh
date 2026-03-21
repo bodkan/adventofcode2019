@@ -7,7 +7,7 @@ echo -e "Day $day\n======"
 echo
 
 day=$(printf %02d 2)
-echo -e "Day ${day}\n======"
+echo -e "Day ${day} (IntCode)\n======"
 ./${day}_1.awk data/${day}.txt
 ./${day}_2.awk data/${day}.txt
 echo
@@ -23,7 +23,7 @@ echo -e "Day ${day}\n======"
 echo
 
 day=$(printf %02d 5)
-echo -e "Day ${day}\n======"
+echo -e "Day ${day} (IntCode)\n======"
 ./${day}_12.awk data/${day}.txt
 echo
 
@@ -34,7 +34,7 @@ echo -e "Day ${day}\n======"
 echo
 
 day=$(printf %02d 7)
-echo -e "Day ${day}\n======"
+echo -e "Day ${day} (IntCode)\n======"
 ./${day}_1.awk data/${day}.txt
 ./${day}_2.awk data/${day}.txt
 echo
@@ -46,7 +46,7 @@ echo -e "Day ${day}\n======"
 echo
 
 day=$(printf %02d 9)
-echo -e "Day ${day}\n======"
+echo -e "Day ${day} (IntCode)\n======"
 ./${day}_12.awk data/${day}.txt
 echo
 
@@ -56,7 +56,7 @@ echo -e "Day ${day}\n======"
 echo
 
 day=$(printf %02d 11)
-echo -e "Day ${day}\n======"
+echo -e "Day ${day} (IntCode)\n======"
 ./${day}_12.awk data/${day}.txt
 echo
 
@@ -66,7 +66,7 @@ echo -e "Day ${day}\n======"
 echo
 
 day=$(printf %02d 13)
-echo -e "Day ${day}\n======"
+echo -e "Day ${day} (IntCode)\n======"
 ./${day}_1.awk data/${day}.txt
 ./${day}_2.awk data/${day}.txt
 echo
@@ -77,7 +77,7 @@ echo -e "day ${day}\n======"
 echo
 
 day=$(printf %02d 15)
-echo -e "day ${day}\n======"
+echo -e "day ${day} (IntCode)\n======"
 ./${day}_12.awk data/${day}.txt
 echo
 

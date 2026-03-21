@@ -26,9 +26,12 @@ function reset_states() {
     inputs_e[0] = phases[e]
 }
 
-function run_amplifier(program, inputs, signal, state, execution) {
+function run_amplifier(program, inputs, signal, state, execution, ___, i) {
     inputs[length(inputs)] = int(signal)
-    execute_program(program, inputs, state, execution)
+    for (i = 0; i < length(inputs); i++) {
+        execute_program(program, inputs[i], state, execution, "pause")
+    }
+    delete inputs
 }
 
 END {

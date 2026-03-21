@@ -46,17 +46,17 @@ END {
 
     while (1) {
         # step through the program to compute the x value ...
-        execute_program(program, inputs, state, "pause")
+        execute_program(program, input, state, "pause")
         if (state["halted"] == 1) break
         x = state["output"]
 
         # ... then the y value ...
-        execute_program(program, inputs, state, "pause")
+        execute_program(program, input, state, "pause")
         if (state["halted"] == 1) break
         y = state["output"]
 
         # ... and then the tile value
-        execute_program(program, inputs, state, "pause")
+        execute_program(program, input, state, "pause")
         if (state["halted"] == 1) break
 
         # get the game score if it has been produced
@@ -71,9 +71,9 @@ END {
         if (tile == TILE["ball"])   { bx = x; by = y }
         if (tile == TILE["paddle"]) { px = x; py = y }
         # ... and make sure the paddle is always right below the ball
-        if      (bx < px) inputs[0] = -1
-        else if (bx > px) inputs[0] = 1
-        else              inputs[0] = 0
+        if      (bx < px) input = -1
+        else if (bx > px) input = 1
+        else              input = 0
 
         # if the game has started already, draw the screen
         if (score >= 0 && DEBUG) {

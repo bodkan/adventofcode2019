@@ -36,9 +36,8 @@ function search(robot, map, best, current, pointer, x, y, ___, dir, r, s, i, x_,
         delete r; delete s; delete i
         copy_program(robot, r)
         s["pointer"] = pointer
-        i[0] = MOVE[dir]
 
-        execute_program(r, i, s, "pause")
+        execute_program(r, MOVE[dir], s, "pause")
         status = s["output"]
 
         map[x_ ":" y_ ":" "element"] = status

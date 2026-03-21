@@ -5,11 +5,11 @@ BEGIN {
 }
 
 END {
-    copy_program(program, program1); inputs[0] = 1
-    execute_program(program1, inputs, state)
+    copy_program(program, program1)
+    execute_program(program1, 1, state)
     print "Part 1:", state["output"]
 
-    copy_program(program, program2); inputs[0] = 2
-    execute_program(program2, inputs, state)
+    copy_program(program, program2)
+    execute_program(program2, 2, state)
     print "Part 2:", state["output"]
 }

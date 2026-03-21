@@ -153,8 +153,8 @@ function get(i, args, modes, program, base, type) {
 }
 
 # Execute the program stored in the provided memory block
-function execute_program(program, inputs, state, execution,
-                         ___, opcode, parsed, args, modes, i) {
+function execute_program(program, input, state, execution,
+                         ___, opcode, pointer, parsed, args, modes, i) {
 
     # if the VM instance wasn't suspended, initialize the program counter
     if (!("pointer" in state)) state["pointer"] = 0
@@ -162,9 +162,7 @@ function execute_program(program, inputs, state, execution,
 
     if (DEBUG >= 2) {
         print "Initial pointer value:", state["pointer"]
-        print "Initial number of inputs:", length(inputs)
-        printf("Initial input values: ")
-        for (i = 0; i < length(inputs); i++) printf("%d ", inputs[i])
+        print "Initial input value:", input
         printf("\nInitial state of memory: ")
         print_program(program)
         print "====="
@@ -174,12 +172,13 @@ function execute_program(program, inputs, state, execution,
         delete parsed; delete args; delete modes
 
         parse_instruction(state["pointer"], program, parsed, args, modes, base)
-        state["pointer"] = parsed["pointer"]
         opcode = parsed["opcode"]
+        pointer = parsed["pointer"]
         
         if (opcode == OPCODE["HALT"]) {
 
             state["halted"] = 1
+            state["pointer"] = pointer
             return
 
         } else {
@@ -198,30 +197,36 @@ function execute_program(program, inputs, state, execution,
 
             } else if (opcode == OPCODE["INP"]) {
 
-                if (i == length(inputs)) {
-                    delete inputs
-                    # allow not suspending to keep older IntCode puzzles working
-                    if (execution == "pause") return
+                if (input == "") {
+                    if (DEBUG >= 2) print "\nSuspending to wait for the next input!\n---"
+                    state["pointer"] = pointer
+                    return
                 }
-                program[get(0, args, modes, program, base, "rhs")] = inputs[i++]
+
+                program[get(0, args, modes, program, base, "rhs")] = input
+                input = ""
 
             } else if (opcode == OPCODE["OUTP"]) {
 
                 state["output"] = get(0, args, modes, program, base, "lhs")
-                delete inputs # TODO: Check that this 'input reset' is really needed
+
                 # allow not suspending to keep older IntCode puzzles working
-                if (execution == "pause") return
+                if (execution == "pause") {
+                    if (DEBUG >= 2) print "\nSuspending after producing output!\n---"
+                    state["pointer"] = pointer
+                    return
+                }
 
             } else if (opcode == OPCODE["JMPT"]) {
 
                 if (get(0, args, modes, program, base, "lhs") != 0) {
-                    state["pointer"] = get(1, args, modes, program, base, "lhs")
+                    pointer = get(1, args, modes, program, base, "lhs")
                 }
 
             } else if (opcode == OPCODE["JMPF"]) {
 
                 if (get(0, args, modes, program, base, "lhs") == 0) {
-                    state["pointer"] = get(1, args, modes, program, base, "lhs")
+                    pointer = get(1, args, modes, program, base, "lhs")
                 }
 
             } else if (opcode == OPCODE["LT"]) {
@@ -245,6 +250,8 @@ function execute_program(program, inputs, state, execution,
                 exit
             }
         }
+
+        state["pointer"] = pointer
 
         if (DEBUG >= 2) print "-----"
     }

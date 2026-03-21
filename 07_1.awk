@@ -4,14 +4,14 @@ BEGIN {
     read_program(program)
 }
 
-function run_amplifier(program, phase, value, state, ___, inputs, copy) {
+function run_amplifier(program, phase, value, state, ___, copy) {
     copy_program(program, copy)
 
     # reset data from previous runs
     delete state
-    inputs[0] = phase; inputs[1] = value
 
-    execute_program(copy, inputs, state)
+    execute_program(copy, phase, state, "pause")
+    execute_program(copy, value, state, "pause")
 }
 
 END {
