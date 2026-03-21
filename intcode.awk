@@ -1,6 +1,6 @@
 # Virtual machine for the IntCode computer architecture featured in
-# Advent of Code 2019 (a von Neumann-style architecture with unbounded
-# memory)
+# Advent of Code 2019 (a von Neumann-style computer with unbounded
+# memory which stores code and data as integer numbers)
 #
 # There are three main "user-facing" functions:
 #   - read_program    -- reads and parses an IntCode program from a file
