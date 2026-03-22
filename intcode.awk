@@ -63,12 +63,16 @@ function execute_program(program, input, state, execution,
 
     # if the VM instance wasn't suspended, initialize the program counter
     if (!("pointer" in state)) state["pointer"] = 0
+
+    # reset state signals
     state["halted"] = 0
+    state["consumed"] = 0
+    state["produced"] = 0
 
     if (DEBUG >= 2) {
         print "Initial pointer value:", state["pointer"]
         print "Initial input value:", input
-        printf("\nInitial state of memory: ")
+        printf("Initial state of memory: ")
         print_program(program)
         print "====="
     }
@@ -103,17 +107,18 @@ function execute_program(program, input, state, execution,
             } else if (opcode == OPCODE["INP"]) {
 
                 if (input == "") {
-                    if (DEBUG >= 2) print "\nSuspending to wait for the next input!\n---"
-                    state["pointer"] = pointer
+                    if (DEBUG >= 2) print "\nWaiting for the next input!\n---"
                     return
                 }
 
                 program[get(0, args, modes, program, base, "rhs")] = input
+                state["consumed"]++
                 input = ""
 
             } else if (opcode == OPCODE["OUTP"]) {
 
                 state["output"] = get(0, args, modes, program, base, "lhs")
+                state["produced"]++
 
                 # allow not suspending to keep older IntCode puzzles working
                 if (execution == "pause") {
