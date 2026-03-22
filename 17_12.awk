@@ -3,9 +3,27 @@
 BEGIN {
     read_program(program)
 
-    NL = 10
-    SCAFFOLD = 35
-    EMPTY = 46
+    # generate a symbol table for the ASCII computer
+
+    # function name symbols
+    SYM["A"]        = 65
+    SYM["B"]        = 66
+    SYM["C"]        = 67
+
+    # code delimiter symbol
+    SYM[","]        = 44
+
+    # numbers 0-9
+    for (i = 0; i <= 9; i++) SYM[i] = 48 + i
+
+    # visual elements
+    SYM["line"]     = 10  # newline
+    SYM["scaffold"] = 35  # '#'
+    SYM["empty"]    = 46  # '.'
+
+    # control elements
+    SYM["y"]        = 121 # yes
+    SYM["n"]        = 110 # no
 }
 
 function draw_map(map, ___, coord, xy, dimx, dimy, x, y) {
@@ -30,7 +48,7 @@ END {
     while (!state["halted"]) {
         execute_program(program, _, state, "pause")
 
-        if (state["output"] == NL) {
+        if (state["output"] == SYM["line"]) {
             i = 0; j+= 1
         } else {
             map[i ":" j] = sprintf("%c", state["output"])
@@ -40,20 +58,16 @@ END {
 
     for (coord in map) {
         split(coord, xy, ":"); x = xy[1]; y = xy[2]
-        cross = ( \
+        if ( \
                                           map[x ":" y]         == "#" && \
             ((x - 1 ":" y)     in map) && map[x - 1 ":" y]     == "#" && \
             ((x + 1 ":" y)     in map) && map[x + 1 ":" y]     == "#" && \
             ((x     ":" y - 1) in map) && map[x     ":" y - 1] == "#" && \
             ((x     ":" y + 1) in map) && map[x     ":" y + 1] == "#" \
-        )
-        if (cross) {
-            map[x ":" y] = "O"
-            sum += x * y
-        }
+        ) crossings += x * y
     }
 
-    draw_map(map)
+    print "Part 1:", crossings
 
-    print "Part 1:", sum
+    draw_map(map)
 }
