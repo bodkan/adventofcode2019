@@ -4,8 +4,32 @@ BEGIN {
     read_program(program)
 }
 
+function map_ship(program, state, map, draw, ___, i, j) {
+    i = 0; j = 0
+
+    while (!state["halted"]) {
+        execute_program(program, _, state, "pause")
+        status = state["output"]
+
+        if (draw == "draw") printf("%c", status)
+
+        if (status == SYM["/"]) {
+            i = 0; j+= 1
+        } else if (status == SYM["scaffold"] \
+                   || status == SYM["empty"] \
+                   || status == SYM["gone"]  \
+                   || status == SYM["up"]    \
+                   || status == SYM["down"]  \
+                   || status == SYM["left"]  \
+                   || status == SYM["right"] ) {
+            map[i ":" j] = sprintf("%c", state["output"])
+            i += 1
+        }
+    }
+}
+
 END {
-    map_ship(program, map)
+    map_ship(program, _, map)
 
     crossings = 0
 

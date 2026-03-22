@@ -1,39 +1,35 @@
 # generate a symbol lookup table for the ASCII computer
 BEGIN {
+    NULL = ""
+
     # function name symbols
     SYM["A"]        = 65
     SYM["B"]        = 66
     SYM["C"]        = 67
 
-    # code delimiter symbol
-    SYM[","]        = 44
+    # move command symbols
+    SYM["R"]        = 82
+    SYM["L"]        = 76
+    for (i = 0; i <= 9; i++) SYM[i ""] = 48 + i
 
-    # numbers 0-9
-    for (i = 0; i <= 9; i++) SYM[i] = 48 + i
+    # delimiter symbols
+    SYM[","]        = 44
+    SYM["/"]        = 10  # newline
 
     # visual elements
-    SYM["line"]     = 10  # newline
     SYM["scaffold"] = 35  # '#'
     SYM["empty"]    = 46  # '.'
+    SYM["gone"]     = 88  # 'X'
+    SYM["up"]       = 94  # '^'
+    SYM["down"]     = 118 # 'v'
+    SYM["left"]     = 60  # '<'
+    SYM["right"]    = 62  # '>'
 
     # control elements
     SYM["y"]        = 121 # yes
     SYM["n"]        = 110 # no
-}
 
-function map_ship(program, map, ___, i, j, state) {
-    i = 0; j = 0
-
-    while (!state["halted"]) {
-        execute_program(program, _, state, "pause")
-
-        if (state["output"] == SYM["line"]) {
-            i = 0; j+= 1
-        } else {
-            map[i ":" j] = sprintf("%c", state["output"])
-            i += 1
-        }
-    }
+    SYM[NULL]       = ""
 }
 
 function draw_map(map, ___, coord, xy, dimx, dimy, x, y) {
