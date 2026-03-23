@@ -40,7 +40,7 @@ leetcode aspirations.
 ([`intcode.awk`](intcode.awk))
 - [Day 16](https://adventofcode.com/2019/day/16) - [parts 1 and 2](16_12.awk)
 - [Day 17](https://adventofcode.com/2019/day/17) - [part 1](17_1.awk), [part 2](17_2.awk),
-[`17_lib.awk`](17_lib.awk ([`intcode.awk`](intcode.awk))
+[`17_lib.awk`](17_lib.awk) ([`intcode.awk`](intcode.awk))
 
 ### How to
 
