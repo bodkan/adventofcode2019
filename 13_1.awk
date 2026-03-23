@@ -11,17 +11,22 @@ BEGIN {
 }
 
 END {
-    while (state["halted"] != 1) {
+    count = 0
+
+    while (1) {
         execute_program(program, _, state, "pause")
+        if (state["halted"]) break
         x = state["output"]
+
         execute_program(program, _, state, "pause")
+        if (state["halted"]) break
         y = state["output"]
+
         execute_program(program, _, state, "pause")
+        if (state["halted"]) break
         tile = state["output"]
 
-        if (tile == TILE["block"]) {
-            count++
-        }
+        count += tile == TILE["block"]
     }
 
     print "Part 1:", count
