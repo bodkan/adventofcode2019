@@ -1,4 +1,4 @@
-#!/usr/bin/env awk -f intcode.awk -f 17_utils.awk -f
+#!/usr/bin/env awk -f intcode.awk -f 17_lib.awk -f
 
 BEGIN {
     read_program(program)
@@ -13,15 +13,15 @@ function map_ship(program, state, map, draw, ___, i, j) {
 
         if (draw == "draw") printf("%c", status)
 
-        if (status == SYM["/"]) {
+        if (status == SYMBOL["NEWLINE"]) {
             i = 0; j+= 1
-        } else if (status == SYM["scaffold"] \
-                   || status == SYM["empty"] \
-                   || status == SYM["gone"]  \
-                   || status == SYM["up"]    \
-                   || status == SYM["down"]  \
-                   || status == SYM["left"]  \
-                   || status == SYM["right"] ) {
+        } else if (status == SYMBOL["scaffold"] \
+                   || status == SYMBOL["empty"] \
+                   || status == SYMBOL["gone"]  \
+                   || status == SYMBOL["up"]    \
+                   || status == SYMBOL["down"]  \
+                   || status == SYMBOL["left"]  \
+                   || status == SYMBOL["right"] ) {
             map[i ":" j] = sprintf("%c", state["output"])
             i += 1
         }
