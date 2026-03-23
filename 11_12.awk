@@ -3,7 +3,7 @@
 BEGIN {
     read_program(program)
 
-    # map a 0/1 numeric output of the robot's IntCode program to
+    # map a 0/1 numeric output of the robot's Intcode program to
     # where it should turn given its current direction
     TURN["up",    0] = "left"
     TURN["left",  0] = "down"

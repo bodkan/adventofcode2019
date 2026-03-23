@@ -3,7 +3,7 @@
 BEGIN {
     read_program(program)
 
-    # mapping of IntCode output values to symbolic names of tiles
+    # mapping of Intcode output values to symbolic names of tiles
     TILE["empty"] = 0
     TILE["wall"] = 1
     TILE["block"] = 2
@@ -38,7 +38,7 @@ function draw_screen(screen, ___, xy, x, y, dim) {
 }
 
 END {
-    # insert quarters into the IntCode slot machine!
+    # insert quarters into the Intcode slot machine!
     program[0] = 2
 
     # current score (and, when non-negative, a signal to start rendering)

@@ -1,9 +1,9 @@
-# Virtual machine for the IntCode computer architecture featured in
+# Virtual machine for the Intcode computer architecture featured in
 # Advent of Code 2019 (a von Neumann-style computer with unbounded
 # memory which stores code and data as integer numbers)
 #
 # There are three main "user-facing" functions:
-#   - read_program    -- reads and parses an IntCode program from a file
+#   - read_program    -- reads and parses an Intcode program from a file
 #   - execute_program -- executes the program
 #   - copy_program    -- makes a copy of the program memory
 #   - print_program   -- prints a list of code/data values in the memory
@@ -120,7 +120,7 @@ function execute_program(program, input, state, execution,
                 state["output"] = get(0, args, modes, program, base, "lhs")
                 state["produced"]++
 
-                # allow not suspending to keep older IntCode puzzles working
+                # allow not suspending to keep older Intcode puzzles working
                 if (execution == "pause") {
                     if (DEBUG >= 2) print "\nSuspending after producing output!\n---"
                     state["pointer"] = pointer

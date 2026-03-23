@@ -1,7 +1,7 @@
 #!/usr/bin/env awk -f intcode.awk -f
 
 BEGIN {
-    # read the IntCode VM program for the robot
+    # read the Intcode VM program for the robot
     read_program(program)
 
     MOVE["NORTH"] = 1
@@ -32,7 +32,7 @@ function search(robot, map, best, current, pointer, x, y, ___, dir, r, s, i, x_,
         # ... but only move to that coordinate if it hasn't been already reached
         if ((x_ ":" y_ ":" "n") in map && map[x_ ":" y_ ":" "n"] <= current) continue
 
-        # initialize the robot's program and IntCode VM state for the next step
+        # initialize the robot's program and Intcode VM state for the next step
         delete r; delete s; delete i
         copy_program(robot, r)
         s["pointer"] = pointer
