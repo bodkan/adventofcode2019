@@ -50,3 +50,7 @@ ID in the root of this project. On macOS, you can get it by logging to
 adventofcode.com in Safari, and then going to `Develop` `->` `Web Inspector`
 `->` `Storage` `->` `Cookies` and copy pasting the `Value` content into the
 `SESSION` file. The process in other browsers will be similar.
+
+Alternatively, just place the input file for a given day in the `data/`
+directory with a name such as `01.txt` (i.e., the advent day number followed by
+suffix `.txt`).
