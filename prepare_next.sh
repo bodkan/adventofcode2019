@@ -31,6 +31,12 @@ else
     echo "Data saved in ${data_path}"
 fi
 
-echo "#!/usr/bin/env awk -f" > ${script_path}
-chmod +x ${script_path}
+if [ ! -f SESSION ]; then
+    echo "#!/usr/bin/env awk -f" > ${script_path}
+    chmod +x ${script_path}
+    echo "Created script ${script_path}"
+else
+    echo "Script ${script_path} already exists"
+    exit 1
+fi
 
