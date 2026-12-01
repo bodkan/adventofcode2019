@@ -4,7 +4,7 @@ BEGIN {
     read_program(program)
 }
 
-function map_ship(program, state, map, draw, ___, i, j) {
+function map_ship(program, state, map, draw, ___, i, j, _) {
     i = 0; j = 0
 
     while (!state["halted"]) {
