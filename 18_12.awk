@@ -75,7 +75,7 @@ function queue_next(x, y, map, visited, update, steps, collected) {
     c = x "," y
     if (DEBUG) printf("\nlocation %s has %c, visited: %s", c, map[c], (c in visited) ? "YES" : "NO")
     if (is_visitable(c, map, visited)) {
-        printf(" (will visit)")
+        if (DEBUG) printf(" (will visit)")
         update[c] = steps + 1
     }
 }
