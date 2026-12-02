@@ -56,11 +56,22 @@ function draw_map(map, ___, elem, xy, dimx, dimy, x, y, i) {
     for (i in KEYS) printf("%s ", i)
 }
 
-function is_visitable(xy, map, visited) {
-    return !(xy in visited) && (map[xy] == EMPTY || map[xy] in DOORS || map[xy] in KEYS)
+function is_visitable(xy, map, visited, collected) {
+    # a location is visitable if:
+    #   1. it hasn't been visited yet
+    #   2. it's empty or it contains a key
+    #   3. it's a door and we already have a key
+    return (                                                     \
+        !(xy in visited) &&                                      \
+        (                                                        \
+            map[xy] == EMPTY ||                                  \
+            map[xy] in KEYS ||                                   \
+            (map[xy] in DOORS && tolower(map[xy]) in collected)  \
+        )                                                        \
+    )
 }
 
-function queue_next(x, y, map, visited, update, steps) {
+function queue_next(x, y, map, visited, update, steps, collected) {
     c = x "," y
     if (DEBUG) printf("\nlocation %s has %c, visited: %s", c, map[c], (c in visited) ? "YES" : "NO")
     if (is_visitable(c, map, visited)) {
@@ -69,7 +80,7 @@ function queue_next(x, y, map, visited, update, steps) {
     }
 }
 
-function find_reachable(map, x, y, keys, doors,
+function find_reachable(map, x, y, keys, doors, collected,
                         ___,
                         queue, update, item, steps, c, n) {
     # initialize the queue with the starting location (at zero steps)
@@ -104,10 +115,10 @@ function find_reachable(map, x, y, keys, doors,
                 if (DEBUG) print "There's a key here!"
                 continue
             } else {
-                queue_next(x,     y - 1, map, visited, update, steps)
-                queue_next(x,     y + 1, map, visited, update, steps)
-                queue_next(x - 1, y,     map, visited, update, steps)
-                queue_next(x + 1, y,     map, visited, update, steps)
+                queue_next(x,     y - 1, map, visited, update, steps, collected)
+                queue_next(x,     y + 1, map, visited, update, steps, collected)
+                queue_next(x - 1, y,     map, visited, update, steps, collected)
+                queue_next(x + 1, y,     map, visited, update, steps, collected)
             }
         }
 
@@ -130,13 +141,18 @@ function find_shortest(map, x, y, collected, steps, ___, keys, doors) {
     # find all keys and doors reachable from the current location
     find_reachable(map, x, y, keys, doors)
 
+    shortest = steps
+
+    for (i = 0; i < keys["n"]; i++) {
+        path = find_shortest(map, keys[i, "x"], keys[i, "y"], collected, steps + keys[i, "steps"])
+    }
 
 }
 
 END {
     if (DEBUG) draw_map(map)
 
-    find_reachable(map, START["x"], START["y"], keys, doors)
+    find_reachable(map, START["x"], START["y"], keys, doors, collected)
 #    find_shortest(map, START["x"], START["y"], collected, 0)
 
     print "====="
