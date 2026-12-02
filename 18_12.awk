@@ -30,6 +30,8 @@ function copy_map(orig, copy) {
 }
 
 function draw_map(map, collected, ___, elem, xy, dimx, dimy, x, y, i) {
+    print "Current map:"
+
     # first get the dimensions of the map...
     for (elem in map) {
         split(elem, xy, ",")
@@ -49,6 +51,7 @@ function draw_map(map, collected, ___, elem, xy, dimx, dimy, x, y, i) {
 
     printf("Collected keys (%d): ", length(collected))
     for (i in collected) printf("%s ", i)
+    print ""
 
 #    #  ... as well as all doors and keys present
 #    printf("Doors: ")
@@ -71,17 +74,17 @@ function is_visitable(xy, map, visited, collected, ___, i) {
 
 function queue_next(x, y, map, visited, update, steps, collected) {
     c = x "," y
-    if (DEBUG && map[c] != WALL) {
+    if (DEBUG >= 2 && map[c] != WALL) {
         printf("\nlocation %s has %c, visited: %s",
                c,
                map[c],
                (c in visited) ? "YES" : "NO")
     }
     if (is_visitable(c, map, visited, collected)) {
-        if (DEBUG) printf(" (will visit)")
+        if (DEBUG >= 2) printf(" (will visit)")
         update[c] = steps + 1
     } else if (map[c] in DOORS) {
-        if (DEBUG) printf(" (not visitable)")
+        if (DEBUG >= 2) printf(" (not visitable)")
     }
 }
 
@@ -102,7 +105,7 @@ function find_reachable(map, x, y, items, collected,
             # mark it as visited
             visited[x "," y] = 1
 
-            if (DEBUG) printf("\n-----\nProcessing (%s,%s) at steps %d...", x, y, steps)
+            if (DEBUG >= 2) printf("\n-----\nProcessing (%s,%s) at steps %d...", x, y, steps)
 
             if (map[x "," y] in DOORS || map[x "," y] in KEYS) {
                 n = int(items["n"])
@@ -111,7 +114,7 @@ function find_reachable(map, x, y, items, collected,
                 items[n, "y"] = y
                 items[n, "symbol"] = map[x "," y]
                 items[n, "type"] = map[x "," y] in DOORS ? "door" : "key"
-                if (DEBUG) {
+                if (DEBUG >= 2) {
                     printf("\nThere's a %s here (%d: %s)!\n",
                            items[n, "type"], n, items[n, "symbol"])
                 }
@@ -131,7 +134,7 @@ function find_reachable(map, x, y, items, collected,
         delete update
 
         if (length(queue) == 0) {
-            if (DEBUG) print "-----\nQueue is empty!\n-----"
+            if (DEBUG >= 2) print "-----\nQueue is empty!\n-----"
             break
         }
     }
@@ -139,8 +142,7 @@ function find_reachable(map, x, y, items, collected,
 
 function find_shortest(map, x, y, collected, steps,
                        ___,
-                       items, copy, i, nextx, nexty, nextsteps) {
-    print "Current map:"
+                       items, copy, i, nextx, nexty, nextsteps, best, result) {
     draw_map(map, collected)
 
     if (length(collected) == TOTAL) {
@@ -150,6 +152,8 @@ function find_shortest(map, x, y, collected, steps,
 
     # find all keys and doors reachable from the current location
     find_reachable(map, x, y, items, collected)
+
+    best = "INF"
 
     for (i = 0; i < items["n"]; i++) {
         nextx = items[i, "x"]
@@ -164,16 +168,24 @@ function find_shortest(map, x, y, collected, steps,
             collected[items[i, "symbol"]]
         }
 
-        path = find_shortest(copy, nextx, nexty, collected, nextsteps)
+        result = find_shortest(copy, nextx, nexty, collected, nextsteps)
+        if (result < best) {
+            best = result
+        }
+
+        delete copy
+        delete collected[items[i, "symbol"]]
     }
 
+    return best
 }
 
 END {
 #    if (DEBUG) draw_map(map)
 
 #    find_reachable(map, START["x"], START["y"], keys, doors, collected)
-    find_shortest(map, START["x"], START["y"], collected, 0)
+     result = find_shortest(map, START["x"], START["y"], collected, 0)
+     print "Part 1:", result
 
 #    print "====="
 #    printf("Keys (%d total): ", keys["n"])
