@@ -71,17 +71,17 @@ function is_visitable(xy, map, visited, collected, ___, i) {
 
 function queue_next(x, y, map, visited, update, steps, collected) {
     c = x "," y
-    if (DEBUG > 1) {
-        printf("\nlocation %s has %c %s",
+    if (DEBUG && map[c] != WALL) {
+        printf("\nlocation %s has %c, visited: %s",
                c,
                map[c],
-               map[c] == WALL ? "" : ("visited: " ((c in visited) ? "YES" : "NO")))
+               (c in visited) ? "YES" : "NO")
     }
     if (is_visitable(c, map, visited, collected)) {
-        if (DEBUG > 1) printf(" (will visit)")
+        if (DEBUG) printf(" (will visit)")
         update[c] = steps + 1
     } else if (map[c] in DOORS) {
-        if (DEBUG > 1) printf(" (not visitable)")
+        if (DEBUG) printf(" (not visitable)")
     }
 }
 
@@ -102,7 +102,7 @@ function find_reachable(map, x, y, items, collected,
             # mark it as visited
             visited[x "," y] = 1
 
-            if (DEBUG > 1) printf("\n-----\nProcessing (%s,%s) at steps %d...", x, y, steps)
+            if (DEBUG) printf("\n-----\nProcessing (%s,%s) at steps %d...", x, y, steps)
 
             if (map[x "," y] in DOORS || map[x "," y] in KEYS) {
                 n = int(items["n"])
@@ -111,7 +111,7 @@ function find_reachable(map, x, y, items, collected,
                 items[n, "y"] = y
                 items[n, "symbol"] = map[x "," y]
                 items[n, "type"] = map[x "," y] in DOORS ? "door" : "key"
-                if (DEBUG > 1) {
+                if (DEBUG) {
                     printf("\nThere's a %s here (%d: %s)!\n",
                            items[n, "type"], n, items[n, "symbol"])
                 }
@@ -131,7 +131,7 @@ function find_reachable(map, x, y, items, collected,
         delete update
 
         if (length(queue) == 0) {
-            if (DEBUG > 1) print "-----\nQueue is empty!\n-----"
+            if (DEBUG) print "-----\nQueue is empty!\n-----"
             break
         }
     }
@@ -144,7 +144,7 @@ function find_shortest(map, x, y, collected, steps,
     draw_map(map, collected)
 
     if (length(collected) == TOTAL) {
-        if (DEBUG) print "Found all keys in", steps, "steps!"
+        if (DEBUG) print "\n==========\nFound all keys in", steps, "steps!"
         return steps
     }
 
