@@ -20,6 +20,7 @@ BEGIN {
             START["y"] = NR - 1
         }
         if ($i in KEYS) TOTAL += 1
+        if ($i in DOORS) remaining[$i]
     }
 }
 
@@ -140,10 +141,10 @@ function find_reachable(map, x, y, items, collected,
     }
 }
 
-function find_shortest(map, x, y, collected, steps,
+function find_shortest(map, x, y, collected, remaining, steps,
                        ___,
-                       items, copy, i, nextx, nexty, nextsteps, best, result) {
-    if (DEBUG) draw_map(map, collected)
+                       items, i, nextx, nexty, nextsteps, best, result) {
+    if (DEBUG) draw_map(map, collected, remaining)
 
     if (length(collected) == TOTAL) {
         print "=========="
@@ -162,21 +163,28 @@ function find_shortest(map, x, y, collected, steps,
         nexty = items[i, "y"]
         nextsteps = steps + items[i, "steps"]
 
-        copy_map(map, copy)
-        copy[nextx "," nexty] = CURRENT
-        copy[x "," y] = EMPTY
-
+        # modify the current state before delving in recursion
+        map[nextx "," nexty] = CURRENT
+        map[x "," y] = EMPTY
         if (items[i, "type"] == "key") {
             collected[items[i, "symbol"]]
+        } else {
+            delete remaining[items[i, "symbol"]]
         }
 
-        result = find_shortest(copy, nextx, nexty, collected, nextsteps)
+        result = find_shortest(map, nextx, nexty, collected, remaining, nextsteps)
         if (result < best) {
             best = result
         }
 
-        delete copy
-        delete collected[items[i, "symbol"]]
+        # restore the state prior to the recursion
+        if (items[i, "type"] == "key") {
+            delete collected[items[i, "symbol"]]
+        } else {
+            remaining[items[i, "symbol"]]
+        }
+        map[nextx "," nexty] = items[i, "symbol"]
+        map[x "," y] = CURRENT
     }
 
     return best
@@ -186,7 +194,7 @@ END {
 #    if (DEBUG) draw_map(map)
 
 #    find_reachable(map, START["x"], START["y"], keys, doors, collected)
-     result = find_shortest(map, START["x"], START["y"], collected, 0)
+     result = find_shortest(map, START["x"], START["y"], collected, remaining, 0)
      print "Part 1:", result
 
 #    print "====="
