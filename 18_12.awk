@@ -143,10 +143,12 @@ function find_reachable(map, x, y, items, collected,
 function find_shortest(map, x, y, collected, steps,
                        ___,
                        items, copy, i, nextx, nexty, nextsteps, best, result) {
-    draw_map(map, collected)
+    if (DEBUG) draw_map(map, collected)
 
     if (length(collected) == TOTAL) {
-        if (DEBUG) print "\n==========\nFound all keys in", steps, "steps!"
+        print "=========="
+        print "Found all keys in", steps, "steps!"
+        print "=========="
         return steps
     }
 
