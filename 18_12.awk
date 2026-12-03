@@ -30,7 +30,7 @@ function copy_map(orig, copy) {
 }
 
 function draw_map(map, collected, ___, elem, xy, dimx, dimy, x, y, i) {
-    print "Current map:\n"
+    print "==========\nCurrent map:\n"
 
     # first get the dimensions of the map...
     for (elem in map) {
@@ -59,7 +59,7 @@ function queue_next(x, y, map, visited, queue, i, ___, xy, n, j) {
 
     if (map[xy] == WALL) return
 
-    if (DEBUG >= 2) {
+    if (DEBUG >= 3) {
         printf("  Location %s has %c, already visited: %s\n", xy, map[xy], (xy in visited) ? "YES" : "NO")
     }
 
@@ -78,9 +78,13 @@ function queue_next(x, y, map, visited, queue, i, ___, xy, n, j) {
     }
 }
 
-function find_reachable(map, origin,
+function find_reachable(map, origin, pairs,
                         ___,
-                        queue, start, stop, i, visited, x, y, steps, n) {
+                        queue, start, stop, i, j, n, visited, x, y, steps) {
+    if (DEBUG >= 2) {
+        printf("Finding reachable from (%d,%d)\t%c\n", origin["x"], origin["y"], map[origin["x"] "," origin["y"]])
+    }
+
     # initialize the queue with the starting location
     queue[0, "x"] = origin["x"]
     queue[0, "y"] = origin["y"]
@@ -93,7 +97,7 @@ function find_reachable(map, origin,
 
     for (;;) {
         if (start == queue["n"]) {
-            if (DEBUG >= 2) print "-----\nQueue is completely processed!\n-----"
+            if (DEBUG >= 3) print "-----\nQueue is completely processed!\n-----"
             break
         }
 
@@ -105,7 +109,7 @@ function find_reachable(map, origin,
             # mark it as visited
             visited[x "," y] = 1
 
-            if (DEBUG >= 2) {
+            if (DEBUG >= 3) {
                 printf("-----\nProcessing (%s,%s) at steps %d with %d keys...\n", x, y, steps, queue[i, "nkeys"])
             }
 
@@ -113,7 +117,7 @@ function find_reachable(map, origin,
             if (map[x "," y] in KEYS) {
                 n = int(queue[i, "nkeys"])
                 queue[i, "keys", n] = map[x "," y]
-                if (DEBUG >= 2) printf("  Collected a key here (#%d: %c)!\n", n, queue[i, "keys", n])
+                if (DEBUG >= 3) printf("  Collected a key here (#%d: %c)!\n", n, queue[i, "keys", n])
                 queue[i, "nkeys"]++
             }
 
@@ -127,13 +131,33 @@ function find_reachable(map, origin,
     }
 
     for (i = 0; i < queue["n"]; i++) {
-        printf("(%d,%d)\t%c\t%5d steps\t",
-               queue[i, "x"], queue[i, "y"], map[queue[i, "x"] "," queue[i, "y"]], queue[i, "steps"])
-        if (queue[i, "nkeys"] > 0) {
-            printf("keys ")
-            for (n = 0; n < queue[i, "nkeys"]; n++) printf("%c ", queue[i, "keys", n])
+        x = queue[i, "x"]
+        y = queue[i, "y"]
+        symbol = map[x "," y]
+
+        if (!(symbol in KEYS)) continue
+
+        steps = queue[i, "steps"]
+        nkeys = queue[i, "nkeys"]
+
+        n = pairs["n"]
+        pairs[n, "x"] = x
+        pairs[n, "y"] = y
+        pairs[n, "symbol"] = symbol
+        pairs[n, "nkeys"] = nkeys
+
+        if (DEBUG >= 2) printf("(%d,%d)\t%c\t%5d steps\t", x, y, symbol, steps)
+
+        if (nkeys > 0) {
+            if (DEBUG >= 2) printf("keys ")
+            for (j = 0; j < nkeys; j++) {
+                if (DEBUG >= 2) printf("%c ", queue[i, "keys", j])
+                pairs[n, "keys", j] = queue[i, "keys", j]
+            }
         }
         print ""
+
+        pairs["n"]++
     }
 }
 
