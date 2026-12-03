@@ -196,6 +196,11 @@ END {
 
     # example b
 
+    if (DEBUG) draw_map(map)
+    start["x"] = 5
+    start["y"] = 1
+    find_reachable(map, start, destinations)
+
 
 
 #     result = find_shortest(map, START["x"], START["y"], collected, 0)
