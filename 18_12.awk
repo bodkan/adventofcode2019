@@ -70,10 +70,17 @@ function queue_next(x, y, map, visited, queue, i, ___, xy, n, j) {
         queue[n, "x"] = x
         queue[n, "y"] = y
         queue[n, "steps"] = queue[i, "steps"] + 1
+
         queue[n, "ncollected"] = queue[i, "ncollected"]
         for (j = 0; j < queue[i, "ncollected"]; j++) {
             queue[n, "collected", j] = queue[i, "collected", j]
         }
+
+        queue[n, "nrequired"] = queue[i, "nrequired"]
+        for (j = 0; j < queue[i, "nrequired"]; j++) {
+            queue[n, "required", j] = queue[i, "required", j]
+        }
+
         queue["n"]++
     }
 }
@@ -90,6 +97,7 @@ function find_reachable(map, origin, pairs,
     queue[0, "y"] = origin["y"]
     queue[0, "steps"] = 0
     queue[0, "ncollected"] = 0
+    queue[0, "nrequired"] = 0
     queue["n"] = 1
 
     # start and stop indices within the growing queue
@@ -121,6 +129,13 @@ function find_reachable(map, origin, pairs,
                 queue[i, "ncollected"]++
                 if (DEBUG >= 3) printf("  Collected a key here (#%d: %c)!\n", n, queue[i, "collected", n])
             }
+            # if a door was encountered, mark its corresponding key for follow-up steps
+            if (map[x "," y] in DOORS) {
+                n = int(queue[i, "nrequired"])
+                queue[i, "required", n] = tolower(map[x "," y])
+                queue[i, "nrequired"]++
+                if (DEBUG >= 3) printf("  A key required here (#%d: %c)!\n", n, queue[i, "required", n])
+            }
 
             queue_next(x,     y - 1, map, visited, queue, i)
             queue_next(x,     y + 1, map, visited, queue, i)
@@ -139,23 +154,34 @@ function find_reachable(map, origin, pairs,
         if (!(symbol in KEYS)) continue
 
         steps = queue[i, "steps"]
-        nkeys = queue[i, "ncollected"]
+        ncollected = queue[i, "ncollected"]
+        nrequired = queue[i, "nrequired"]
 
         n = pairs["n"]
         pairs[n, "x"] = x
         pairs[n, "y"] = y
         pairs[n, "symbol"] = symbol
-        pairs[n, "ncollected"] = nkeys
+        pairs[n, "ncollected"] = ncollected
+        pairs[n, "nrequired"] = nrequired
 
-        if (DEBUG >= 2) printf("(%d,%d)\t%c\t%5d steps\t", x, y, symbol, steps)
+        if (DEBUG >= 2) printf("(%d,%d)\t%c\t%5d steps", x, y, symbol, steps)
 
-        if (nkeys > 0) {
-            if (DEBUG >= 2) printf("collected ")
-            for (j = 0; j < nkeys; j++) {
+        if (ncollected > 0) {
+            if (DEBUG >= 2) printf("\tcollected ")
+            for (j = 0; j < ncollected; j++) {
                 if (DEBUG >= 2) printf("%c ", queue[i, "collected", j])
                 pairs[n, "collected", j] = queue[i, "collected", j]
             }
         }
+
+        if (nrequired > 0) {
+            if (DEBUG >= 2) printf("\trequired ")
+            for (j = 0; j < nrequired; j++) {
+                if (DEBUG >= 2) printf("%c ", queue[i, "required", j])
+                pairs[n, "required", j] = queue[i, "required", j]
+            }
+        }
+
         print ""
 
         pairs["n"]++
