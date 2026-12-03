@@ -250,7 +250,10 @@ END {
     start["y"] = 1
     find_reachable(map, start)
 
-
+    if (DEBUG) draw_map(map)
+    start["x"] = 11
+    start["y"] = 1
+    find_reachable(map, start)
 
 #     result = find_shortest(map, START["x"], START["y"], collected, 0)
 #     print "Part 1:", result
