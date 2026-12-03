@@ -52,7 +52,6 @@ function draw_map(map, collected, ___, elem, xy, dimx, dimy, x, y, i) {
 
     printf("Collected keys (%d): ", length(collected))
     for (i in collected) printf("%s ", i)
-    print ""
 
 #    #  ... as well as all doors and keys present
 #    printf("Doors: ")
@@ -89,7 +88,7 @@ function queue_next(x, y, map, visited, update, steps, collected) {
     }
 }
 
-function find_reachable(map, x, y, items, collected,
+function find_reachable(map, x, y, keys, collected,
                         ___,
                         queue, update, coord, steps, c, n) {
     # initialize the queue with the starting location (at zero steps)
@@ -108,18 +107,14 @@ function find_reachable(map, x, y, items, collected,
 
             if (DEBUG >= 2) printf("\n-----\nProcessing (%s,%s) at steps %d...", x, y, steps)
 
-            if (map[x "," y] in DOORS || map[x "," y] in KEYS) {
-                n = int(items["n"])
-                items[n, "steps"] = steps
-                items[n, "x"] = x
-                items[n, "y"] = y
-                items[n, "symbol"] = map[x "," y]
-                items[n, "type"] = map[x "," y] in DOORS ? "door" : "key"
-                if (DEBUG >= 2) {
-                    printf("\nThere's a %s here (%d: %s)!\n",
-                           items[n, "type"], n, items[n, "symbol"])
-                }
-                items["n"] = n + 1
+            if (map[x "," y] in KEYS) {
+                n = int(keys["n"])
+                keys[n, "steps"] = steps
+                keys[n, "x"] = x
+                keys[n, "y"] = y
+                keys[n, "symbol"] = map[x "," y]
+                if (DEBUG >= 2) printf("\nThere's a key here (#%d, %s)!\n", n, keys[n, "key"])
+                keys["n"] = n + 1
                 continue
             } else {
                 queue_next(x,     y - 1, map, visited, update, steps, collected)
@@ -141,9 +136,9 @@ function find_reachable(map, x, y, items, collected,
     }
 }
 
-function find_shortest(map, x, y, collected, remaining, steps,
+function find_shortest(map, x, y, collected, steps,
                        ___,
-                       items, i, nextx, nexty, nextsteps, best, result) {
+                       keys, i, nextx, nexty, nextsteps, best, result) {
     if (DEBUG) draw_map(map, collected, remaining)
 
     if (length(collected) == TOTAL) {
@@ -153,37 +148,29 @@ function find_shortest(map, x, y, collected, remaining, steps,
         return steps
     }
 
-    # find all keys and doors reachable from the current location
-    find_reachable(map, x, y, items, collected)
+    # find all keys reachable from the current location
+    find_reachable(map, x, y, keys, collected)
 
     best = "INF"
 
-    for (i = 0; i < items["n"]; i++) {
-        nextx = items[i, "x"]
-        nexty = items[i, "y"]
-        nextsteps = steps + items[i, "steps"]
+    for (i = 0; i < keys["n"]; i++) {
+        nextx = keys[i, "x"]
+        nexty = keys[i, "y"]
+        nextsteps = steps + keys[i, "steps"]
 
         # modify the current state before delving in recursion
         map[nextx "," nexty] = CURRENT
         map[x "," y] = EMPTY
-        if (items[i, "type"] == "key") {
-            collected[items[i, "symbol"]]
-        } else {
-            delete remaining[items[i, "symbol"]]
-        }
+        collected[keys[i, "symbol"]]
 
-        result = find_shortest(map, nextx, nexty, collected, remaining, nextsteps)
+        result = find_shortest(map, nextx, nexty, collected, nextsteps)
         if (result < best) {
             best = result
         }
 
         # restore the state prior to the recursion
-        if (items[i, "type"] == "key") {
-            delete collected[items[i, "symbol"]]
-        } else {
-            remaining[items[i, "symbol"]]
-        }
-        map[nextx "," nexty] = items[i, "symbol"]
+        delete collected[keys[i, "symbol"]]
+        map[nextx "," nexty] = keys[i, "symbol"]
         map[x "," y] = CURRENT
     }
 
@@ -194,7 +181,7 @@ END {
 #    if (DEBUG) draw_map(map)
 
 #    find_reachable(map, START["x"], START["y"], keys, doors, collected)
-     result = find_shortest(map, START["x"], START["y"], collected, remaining, 0)
+     result = find_shortest(map, START["x"], START["y"], collected, 0)
      print "Part 1:", result
 
 #    print "====="
