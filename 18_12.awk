@@ -69,20 +69,25 @@ function queue_next(x, y, map, visited, queue, i, ___, xy, n, j) {
     }
 }
 
-function find_reachable(map, origin, pairs, paths,
-                        ___,
-                        queue, x, y, start, stop, i, j, n, visited, steps) {
-    for (j = 0; j < NR; j++) {
-        for (i = 0; i < NF; i++) {
-            if (map[i "," j] == origin) {
-                x = i
-                y = j
+# Find coordinates of the given symbol on the map
+function find_symbol(map, symbol, xy, ___, x, y) {
+    delete xy
+    for (y = 0; y < NR; y++) {
+        for (x = 0; x < NF; x++) {
+            if (map[x "," y] == symbol) {
+                xy["x"] = x
+                xy["y"] = y
                 break
             }
-            if (x != "" && y != "") break
+            if (length(xy) > 0) break
         }
     }
+}
 
+# Find all paths from the given (x,y) coordinate to all keys
+function find_reachable(map, x, y, pairs, paths,
+                        ___,
+                        queue, coord, start, stop, i, j, n, visited, steps) {
     if (DEBUG >= 2) {
         printf("Finding reachable from (%d,%d) %c\n", x, y, map[x "," y])
     }
@@ -146,7 +151,7 @@ function find_reachable(map, origin, pairs, paths,
         y = queue[i, "y"]
         symbol = map[x "," y]
 
-        if (!(symbol in KEYS) || symbol == origin) continue
+        if (!(symbol in KEYS) || i == 0) continue
 
         steps = queue[i, "steps"]
         ncollected = queue[i, "ncollected"]
@@ -159,7 +164,8 @@ function find_reachable(map, origin, pairs, paths,
         paths[n, "ncollected"] = ncollected
         paths[n, "nrequired"] = nrequired
 
-        pairs[origin, symbol, "index"] = n
+        from = map[queue[0, "x"] "," queue[0, "y"]]
+        pairs[from, symbol, "index"] = n
 
         if (DEBUG >= 2) printf("#%d (%d,%d)\t%c\t%5d steps", n, x, y, symbol, steps)
 
@@ -186,30 +192,33 @@ function find_reachable(map, origin, pairs, paths,
     }
 }
 
-function find_paths(map, pairs, paths, ___, i) {
-    find_reachable(map, "@", pairs, paths)
-    for (i in KEYS) {
-        find_reachable(map, i, pairs, paths)
+function find_paths(map, pairs, paths, ___, k, xy) {
+    # find paths to all keys from the origin
+    find_symbol(map, "@", xy)
+    find_reachable(map, xy["x"], xy["y"], pairs, paths)
+
+    # them find paths between all keys
+    for (k in KEYS) {
+        find_symbol(map, k, xy)
+        find_reachable(map, xy["x"], xy["y"], pairs, paths)
     }
 }
 
-#function find_shortest(map, x, y, collected, steps,
-#                       ___,
-#                       keys, i, nextx, nexty, nextsteps, best, result) {
-#    if (DEBUG) draw_map(map, collected, remaining)
+#function collect_keys(map, x, y, pairs, paths, steps,
+#                      ___,
+#                      keys, i, nextx, nexty, nextsteps, best, result) {
+#    if (DEBUG >= 1) draw_map(map, collected, remaining)
 #
-#    if (length(collected) == TOTAL) {
+#    if (length(collected) == length(KEYS)) {
 #        print "=========="
 #        print "Found all keys in", steps, "steps!"
 #        print "=========="
 #        return steps
 #    }
 #
-#    # find all keys reachable from the current location
-#    find_reachable(map, x, y, keys, collected)
-#
 #    best = "INF"
 #
+#    for (
 #    for (i = 0; i < keys["n"]; i++) {
 #        nextx = keys[i, "x"]
 #        nexty = keys[i, "y"]
@@ -243,10 +252,12 @@ END {
     print "From", from
     for (k in KEYS) print k, pairs[from, k, "index"]
     print ""
+
     from = "a"
     print "From", from
     for (k in KEYS) print k, pairs[from, k, "index"]
     print ""
+
     from = "f"
     print "From", from
     for (k in KEYS) print k, pairs[from, k, "index"]
