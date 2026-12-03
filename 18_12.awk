@@ -85,7 +85,7 @@ function queue_next(x, y, map, visited, queue, i, ___, xy, n, j) {
     }
 }
 
-function find_reachable(map, origin, pairs,
+function find_reachable(map, origin, reachable,
                         ___,
                         queue, start, stop, i, j, n, visited, x, y, steps) {
     if (DEBUG >= 2) {
@@ -157,12 +157,12 @@ function find_reachable(map, origin, pairs,
         ncollected = queue[i, "ncollected"]
         nrequired = queue[i, "nrequired"]
 
-        n = pairs["n"]
-        pairs[n, "x"] = x
-        pairs[n, "y"] = y
-        pairs[n, "symbol"] = symbol
-        pairs[n, "ncollected"] = ncollected
-        pairs[n, "nrequired"] = nrequired
+        n = reachable["n"]
+        reachable[n, "x"] = x
+        reachable[n, "y"] = y
+        reachable[n, "symbol"] = symbol
+        reachable[n, "ncollected"] = ncollected
+        reachable[n, "nrequired"] = nrequired
 
         if (DEBUG >= 2) printf("(%d,%d)\t%c\t%5d steps", x, y, symbol, steps)
 
@@ -170,7 +170,7 @@ function find_reachable(map, origin, pairs,
             if (DEBUG >= 2) printf("\tcollected ")
             for (j = 0; j < ncollected; j++) {
                 if (DEBUG >= 2) printf("%c ", queue[i, "collected", j])
-                pairs[n, "collected", j] = queue[i, "collected", j]
+                reachable[n, "collected", j] = queue[i, "collected", j]
             }
         }
 
@@ -178,13 +178,13 @@ function find_reachable(map, origin, pairs,
             if (DEBUG >= 2) printf("\trequired ")
             for (j = 0; j < nrequired; j++) {
                 if (DEBUG >= 2) printf("%c ", queue[i, "required", j])
-                pairs[n, "required", j] = queue[i, "required", j]
+                reachable[n, "required", j] = queue[i, "required", j]
             }
         }
 
         print ""
 
-        pairs["n"]++
+        reachable["n"]++
     }
 }
 
