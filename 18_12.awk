@@ -20,7 +20,6 @@ BEGIN {
             START["y"] = NR - 1
         }
         if ($i in KEYS) TOTAL += 1
-        if ($i in DOORS) remaining[$i]
     }
 }
 
@@ -52,12 +51,6 @@ function draw_map(map, collected, ___, elem, xy, dimx, dimy, x, y, i) {
 
     printf("Collected keys (%d): ", length(collected))
     for (i in collected) printf("%s ", i)
-
-#    #  ... as well as all doors and keys present
-#    printf("Doors: ")
-#    for (i in DOORS) printf("%s ", i)
-#    printf("\nKeys: ")
-#    for (i in KEYS) printf("%s ", i)
 }
 
 function is_visitable(xy, map, visited, collected, ___, i) {
@@ -113,7 +106,7 @@ function find_reachable(map, x, y, keys, collected,
                 keys[n, "x"] = x
                 keys[n, "y"] = y
                 keys[n, "symbol"] = map[x "," y]
-                if (DEBUG >= 2) printf("\nThere's a key here (#%d, %s)!\n", n, keys[n, "key"])
+                if (DEBUG >= 2) printf("\nThere's a key here (#%d: %s)!\n", n, keys[n, "symbol"])
                 keys["n"] = n + 1
                 continue
             } else {
