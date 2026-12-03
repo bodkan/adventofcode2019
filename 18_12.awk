@@ -7,8 +7,6 @@ BEGIN {
     CURRENT = "@"
     EMPTY = "."
     WALL  = "#"
-    split("ABCDEFGHJIKLMNOPQRSTUVWXYZ", arr, ""); for (i in arr) DOORS[arr[i]]
-    split("abcdefghjiklmnopqrstuvwxyz", arr, ""); for (i in arr) KEYS[arr[i]]
 }
 
 {
@@ -18,8 +16,13 @@ BEGIN {
         if ($i == CURRENT) {
             START["x"] = i - 1
             START["y"] = NR - 1
+        } else if ($i != EMPTY && $i != WALL) {
+            if ($i == toupper($i)) {
+                DOORS[$i]
+            } else {
+                KEYS[$i]
+            }
         }
-        if ($i in KEYS) TOTAL++
     }
 }
 
@@ -29,21 +32,13 @@ function copy_map(orig, copy) {
     }
 }
 
-function draw_map(map, collected, ___, elem, xy, dimx, dimy, x, y, i) {
+function draw_map(map, collected, ___, elem, dimx, dimy, x, y, i) {
     print "==========\nCurrent map:\n"
 
-    # first get the dimensions of the map...
-    for (elem in map) {
-        split(elem, xy, ",")
-        if (xy[1] >= dimx) dimx = xy[1]
-        if (xy[2] >= dimy) dimy = xy[2]
-    }
-
-    # ... and then print the map
-    printf("  "); for (x = 0; x <= dimx; x++) printf("%d", x % 10); print ""
-    for (y = 0; y <= dimy; y++) {
+    printf("  "); for (x = 0; x < NF; x++) printf("%d", x % 10); print ""
+    for (y = 0; y < NR; y++) {
         printf("%d ", y % 10)
-        for (x = 0; x <= dimx; x++) {
+        for (x = 0; x < NF; x++) {
             printf("%s", map[x "," y])
         }
         print ""
@@ -85,16 +80,27 @@ function queue_next(x, y, map, visited, queue, i, ___, xy, n, j) {
     }
 }
 
-function find_reachable(map, origin, reachable,
+function find_reachable(map, origin, pairs, paths,
                         ___,
                         queue, start, stop, i, j, n, visited, x, y, steps) {
+    for (j = 0; j < NR; j++) {
+        for (i = 0; i < NF; i++) {
+            if (map[i "," j] == origin) {
+                x = i
+                y = j
+                break
+            }
+            if (x != "" && y != "") break
+        }
+    }
+
     if (DEBUG >= 2) {
-        printf("Finding reachable from (%d,%d) %c\n", origin["x"], origin["y"], map[origin["x"] "," origin["y"]])
+        printf("Finding reachable from (%d,%d) %c\n", x, y, map[x "," y])
     }
 
     # initialize the queue with the starting location
-    queue[0, "x"] = origin["x"]
-    queue[0, "y"] = origin["y"]
+    queue[0, "x"] = x
+    queue[0, "y"] = y
     queue[0, "steps"] = 0
     queue[0, "ncollected"] = 0
     queue[0, "nrequired"] = 0
@@ -151,26 +157,28 @@ function find_reachable(map, origin, reachable,
         y = queue[i, "y"]
         symbol = map[x "," y]
 
-        if (!(symbol in KEYS)) continue
+        if (!(symbol in KEYS) || symbol == origin) continue
 
         steps = queue[i, "steps"]
         ncollected = queue[i, "ncollected"]
         nrequired = queue[i, "nrequired"]
 
-        n = reachable["n"]
-        reachable[n, "x"] = x
-        reachable[n, "y"] = y
-        reachable[n, "symbol"] = symbol
-        reachable[n, "ncollected"] = ncollected
-        reachable[n, "nrequired"] = nrequired
+        n = int(paths["count"])
+        paths[n, "x"] = x
+        paths[n, "y"] = y
+        paths[n, "symbol"] = symbol
+        paths[n, "ncollected"] = ncollected
+        paths[n, "nrequired"] = nrequired
 
-        if (DEBUG >= 2) printf("(%d,%d)\t%c\t%5d steps", x, y, symbol, steps)
+        pairs[origin, symbol, "index"] = n
+
+        if (DEBUG >= 2) printf("#%d (%d,%d)\t%c\t%5d steps", n, x, y, symbol, steps)
 
         if (ncollected > 0) {
             if (DEBUG >= 2) printf("\tcollected ")
             for (j = 0; j < ncollected; j++) {
                 if (DEBUG >= 2) printf("%c ", queue[i, "collected", j])
-                reachable[n, "collected", j] = queue[i, "collected", j]
+                paths[n, "collected", j] = queue[i, "collected", j]
             }
         }
 
@@ -178,13 +186,14 @@ function find_reachable(map, origin, reachable,
             if (DEBUG >= 2) printf("\trequired ")
             for (j = 0; j < nrequired; j++) {
                 if (DEBUG >= 2) printf("%c ", queue[i, "required", j])
-                reachable[n, "required", j] = queue[i, "required", j]
+                paths[n, "required", j] = queue[i, "required", j]
             }
         }
 
         print ""
 
-        reachable["n"]++
+        paths["count"]++
+        pairs["count"]++
     }
 }
 
@@ -232,9 +241,12 @@ function find_reachable(map, origin, reachable,
 END {
     if (DEBUG) draw_map(map)
 
-    start["x"] = START["x"]
-    start["y"] = START["y"]
-    find_reachable(map, start)
+    find_reachable(map, "@", pairs, paths)
+    find_reachable(map, "a", pairs, paths)
+
+    for (k in KEYS) print k, pairs["@", k, "index"]
+    print ""
+    for (k in KEYS) print k, pairs["a", k, "index"]
  
     # example a
 #
@@ -245,24 +257,6 @@ END {
 
     # example b
 
-    if (DEBUG) draw_map(map)
-    start["x"] = 5
-    start["y"] = 1
-    find_reachable(map, start)
-
-    if (DEBUG) draw_map(map)
-    start["x"] = 11
-    start["y"] = 1
-    find_reachable(map, start)
-
 #     result = find_shortest(map, START["x"], START["y"], collected, 0)
 #     print "Part 1:", result
-#
-#    print "====="
-#    printf("Keys (%d total): ", keys["n"])
-#    for (i = 0; i < keys["n"]; i++) printf("%s(%d) ", map[keys[i, "x"] "," keys[i, "y"]], keys[i, "steps"])
-#    print ""
-#    printf("Doors (%d total): ", doors["n"])
-#    for (i = 0; i < doors["n"]; i++) printf("%s(%d) ", map[doors[i, "x"] "," doors[i, "y"]], doors[i, "steps"])
-#    print ""
 }
