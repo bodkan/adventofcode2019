@@ -39,7 +39,7 @@ function draw_map(map, collected, ___, elem, xy, dimx, dimy, x, y, i) {
         if (xy[2] >= dimy) dimy = xy[2]
     }
 
-    # ... and then print the map ...
+    # ... and then print the map
     printf("  "); for (x = 0; x <= dimx; x++) printf("%d", x % 10); print ""
     for (y = 0; y <= dimy; y++) {
         printf("%d ", y % 10)
@@ -52,6 +52,8 @@ function draw_map(map, collected, ___, elem, xy, dimx, dimy, x, y, i) {
     print ""
 }
 
+# Add the space at the given coordinated to the queue
+# if it hasn't been visited yet
 function queue_next(x, y, map, visited, queue, i, ___, xy, n, j) {
     xy = x "," y
 
@@ -76,29 +78,26 @@ function queue_next(x, y, map, visited, queue, i, ___, xy, n, j) {
     }
 }
 
-function find_reachable(map, origin, destinations,
+function find_reachable(map, origin,
                         ___,
-                        queue, counter_start, counter_stop, i, visited,
-                        x, y, steps, n, has_key) {
+                        queue, start, stop, i, visited, x, y, steps, n) {
     # initialize the queue with the starting location
     queue[0, "x"] = origin["x"]
     queue[0, "y"] = origin["y"]
     queue[0, "steps"] = 0
     queue[0, "nkeys"] = 0
     queue["n"] = 1
-    queue["counter_start"] = 0
-    queue["counter_stop"] = 1
+
+    # start and stop indices within the growing queue
+    start = 0; stop = 1
 
     for (;;) {
-        if (queue["counter_start"] == queue["n"]) {
+        if (start == queue["n"]) {
             if (DEBUG >= 2) print "-----\nQueue is completely processed!\n-----"
             break
         }
 
-        counter_start = queue["counter_start"]
-        counter_stop = queue["counter_stop"]
-
-        for (i = counter_start; i < counter_stop; i++) {
+        for (i = start; i < stop; i++) {
             # get a location from the queue
             x = queue[i, "x"]
             y = queue[i, "y"]
@@ -124,8 +123,7 @@ function find_reachable(map, origin, destinations,
             queue_next(x + 1, y,     map, visited, queue, i)
         }
 
-        queue["counter_start"] = queue["counter_stop"]
-        queue["counter_stop"] = queue["n"]
+        start = stop; stop = queue["n"]
     }
 
     for (i = 0; i < queue["n"]; i++) {
@@ -185,7 +183,7 @@ END {
 
     start["x"] = START["x"]
     start["y"] = START["y"]
-    find_reachable(map, start, destinations)
+    find_reachable(map, start)
  
     # example a
 #
@@ -199,7 +197,7 @@ END {
     if (DEBUG) draw_map(map)
     start["x"] = 5
     start["y"] = 1
-    find_reachable(map, start, destinations)
+    find_reachable(map, start)
 
 
 
