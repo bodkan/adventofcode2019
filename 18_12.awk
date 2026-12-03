@@ -2,8 +2,6 @@
 
 BEGIN {
     FS = ""
-
-    # all possible symbols which can be encountered on a map
     CURRENT = "@"
     EMPTY = "."
     WALL  = "#"
@@ -12,23 +10,14 @@ BEGIN {
 {
     for (i = 1; i <= NF; i++) {
         map[i - 1 "," NR - 1] = $i
-        # mark the start location
-        if ($i == CURRENT) {
-            START["x"] = i - 1
-            START["y"] = NR - 1
-        } else if ($i != EMPTY && $i != WALL) {
+        # record doors and keys
+        if ($i != CURRENT && $i != EMPTY && $i != WALL) {
             if ($i == toupper($i)) {
                 DOORS[$i]
             } else {
                 KEYS[$i]
             }
         }
-    }
-}
-
-function copy_map(orig, copy) {
-    for (i in orig) {
-        copy[i] = orig[i]
     }
 }
 
@@ -82,7 +71,7 @@ function queue_next(x, y, map, visited, queue, i, ___, xy, n, j) {
 
 function find_reachable(map, origin, pairs, paths,
                         ___,
-                        queue, start, stop, i, j, n, visited, x, y, steps) {
+                        queue, x, y, start, stop, i, j, n, visited, steps) {
     for (j = 0; j < NR; j++) {
         for (i = 0; i < NF; i++) {
             if (map[i "," j] == origin) {
@@ -197,6 +186,13 @@ function find_reachable(map, origin, pairs, paths,
     }
 }
 
+function find_paths(map, pairs, paths, ___, i) {
+    find_reachable(map, "@", pairs, paths)
+    for (i in KEYS) {
+        find_reachable(map, i, pairs, paths)
+    }
+}
+
 #function find_shortest(map, x, y, collected, steps,
 #                       ___,
 #                       keys, i, nextx, nexty, nextsteps, best, result) {
@@ -241,12 +237,20 @@ function find_reachable(map, origin, pairs, paths,
 END {
     if (DEBUG) draw_map(map)
 
-    find_reachable(map, "@", pairs, paths)
-    find_reachable(map, "a", pairs, paths)
+    find_paths(map, pairs, paths)
 
-    for (k in KEYS) print k, pairs["@", k, "index"]
+    from = "@"
+    print "From", from
+    for (k in KEYS) print k, pairs[from, k, "index"]
     print ""
-    for (k in KEYS) print k, pairs["a", k, "index"]
+    from = "a"
+    print "From", from
+    for (k in KEYS) print k, pairs[from, k, "index"]
+    print ""
+    from = "f"
+    print "From", from
+    for (k in KEYS) print k, pairs[from, k, "index"]
+    print ""
  
     # example a
 #
