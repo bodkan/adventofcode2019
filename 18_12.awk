@@ -2,6 +2,7 @@
 
 BEGIN {
     FS = ""
+    # TODO: Set the array separator to ',' to keep printing sensible
     CURRENT = "@"
     EMPTY = "."
     WALL  = "#"
@@ -21,18 +22,22 @@ BEGIN {
     }
 }
 
-function draw_map(map, collected, ___, elem, dimx, dimy, x, y, i) {
+function draw_map(map, i, j, keys, ___, x, y, l) {
     print "==========\nCurrent map:\n"
 
     printf("  "); for (x = 0; x < NF; x++) printf("%d", x % 10); print ""
     for (y = 0; y < NR; y++) {
         printf("%d ", y % 10)
         for (x = 0; x < NF; x++) {
-            printf("%s", map[x "," y])
+            printf("%s", (i == x && j == y) ? CURRENT : map[x "," y])
         }
         print ""
     }
 
+    print ""
+
+    printf("Collected keys:" )
+    for (k in collected) printf("%c ", k)
     print ""
 }
 
@@ -160,7 +165,7 @@ function find_reachable(map, x, y, pairs, paths,
         n = int(paths["count"])
         paths[n, "x"] = x
         paths[n, "y"] = y
-        paths[n, "symbol"] = symbol
+        paths[n, "steps"] = steps
         paths[n, "ncollected"] = ncollected
         paths[n, "nrequired"] = nrequired
 
@@ -185,7 +190,7 @@ function find_reachable(map, x, y, pairs, paths,
             }
         }
 
-        print ""
+        if (DEBUG >= 2) print ""
 
         paths["count"]++
         pairs["count"]++
@@ -204,74 +209,83 @@ function find_paths(map, pairs, paths, ___, k, xy) {
     }
 }
 
-#function collect_keys(map, x, y, pairs, paths, steps,
-#                      ___,
-#                      keys, i, nextx, nexty, nextsteps, best, result) {
-#    if (DEBUG >= 1) draw_map(map, collected, remaining)
-#
-#    if (length(collected) == length(KEYS)) {
-#        print "=========="
-#        print "Found all keys in", steps, "steps!"
-#        print "=========="
-#        return steps
-#    }
-#
-#    best = "INF"
-#
-#    for (
-#    for (i = 0; i < keys["n"]; i++) {
-#        nextx = keys[i, "x"]
-#        nexty = keys[i, "y"]
-#        nextsteps = steps + keys[i, "steps"]
-#
-#        # modify the current state before delving in recursion
-#        map[nextx "," nexty] = CURRENT
-#        map[x "," y] = EMPTY
-#        collected[keys[i, "symbol"]]
-#
-#        result = find_shortest(map, nextx, nexty, collected, nextsteps)
-#        if (result < best) {
-#            best = result
-#        }
-#
-#        # restore the state prior to the recursion
-#        delete collected[keys[i, "symbol"]]
-#        map[nextx "," nexty] = keys[i, "symbol"]
-#        map[x "," y] = CURRENT
-#    }
-#
-#    return best
-#}
+function collect_keys(map, from_x, from_y, pairs, paths, collected, steps, results,
+                      ___,
+                      i, k, n, to_x, to_y, to_steps, ncollected, nrequired, symbol) {
+    if (DEBUG) draw_map(map, from_x, from_y, collected)
+
+    if (length(collected) == length(KEYS)) {
+        print "=========="
+        print "Found all keys in", steps, "steps!"
+        print "=========="
+        results[length(results)] = steps
+        return
+    }
+
+    for (k in KEYS) {
+        if (map[from_x "," from_y] == k) continue
+
+        # get index in the paths multiarray
+        n = pairs[map[from_x "," from_y], k, "index"]
+
+        to_x = paths[n, "x"]
+        to_y = paths[n, "y"]
+
+        if (map[to_x "," to_y] == EMPTY) continue
+
+        to_steps = steps + paths[n, "steps"]
+        ncollected = paths[n, "ncollected"]
+        nrequired = paths[n, "nrequired"]
+
+        can_unlock = 1
+        for (i = 0; i < paths[n, "nrequired"]; i++) {
+            if (!(paths[n, "required", i] in collected)) {
+                can_unlock = 0
+                break
+            }
+        }
+        if (!can_unlock) continue
+
+        printf("Jumping from (%d,%d) [%c] to (%d,%d) [%c] with %d steps (has %d keys)\n",
+               from_x, from_y, map[from_x "," from_y], to_x, to_y, map[to_x "," to_y], to_steps, length(collected))
+
+        # modify the current state before another recursion
+        for (i = 0; i < ncollected; i++) {
+            collected[paths[n, "collected", i]]
+        }
+        symbol = map[from_x "," from_y]
+        map[from_x "," from_y] = EMPTY
+
+        collect_keys(map, to_x, to_y, pairs, paths, collected, to_steps, results)
+
+        # restore the state prior to the recursion
+        for (i = 0; i < ncollected; i++) {
+            delete collected[paths[n, "collected", i]]
+        }
+        map[from_x "," from_y] = symbol
+    }
+}
 
 END {
-    if (DEBUG) draw_map(map)
-
     find_paths(map, pairs, paths)
 
-    from = "@"
-    print "From", from
-    for (k in KEYS) print k, pairs[from, k, "index"]
-    print ""
-
-    from = "a"
-    print "From", from
-    for (k in KEYS) print k, pairs[from, k, "index"]
-    print ""
-
-    from = "f"
-    print "From", from
-    for (k in KEYS) print k, pairs[from, k, "index"]
-    print ""
- 
-    # example a
+#    from = "@"
+#    print "From", from
+#    for (k in KEYS) print k, pairs[from, k, "index"]
+#    print ""
 #
-#    if (DEBUG) draw_map(map)
-#    start["x"] = 1
-#    start["y"] = 1
-#    find_reachable(map, start, destinations)
-
-    # example b
-
-#     result = find_shortest(map, START["x"], START["y"], collected, 0)
-#     print "Part 1:", result
+#    from = "a"
+#    print "From", from
+#    for (k in KEYS) print k, pairs[from, k, "index"]
+#    print ""
+#
+#    from = "f"
+#    print "From", from
+#    for (k in KEYS) print k, pairs[from, k, "index"]
+#    print ""
+ 
+     find_symbol(map, "@", start)
+     collect_keys(map, start["x"], start["y"], pairs, paths, collected, 0, results)
+     print "Part 1:"
+     for (i in results) print results[i]
 }
