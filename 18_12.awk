@@ -36,7 +36,7 @@ function draw_map(map, i, j, keys, ___, x, y, l) {
 
     print ""
 
-    printf("Collected keys:" )
+    printf("Collected keys: ")
     for (k in collected) printf("%c ", k)
     print ""
 }
@@ -211,13 +211,13 @@ function find_paths(map, pairs, paths, ___, k, xy) {
 
 function collect_keys(map, from_x, from_y, pairs, paths, collected, steps, results,
                       ___,
-                      i, k, n, to_x, to_y, to_steps, ncollected, nrequired, symbol) {
-    if (DEBUG) draw_map(map, from_x, from_y, collected)
+                      i, k, n, to_x, to_y, to_steps, ncollected, nrequired, symbol, recent) {
+    if (DEBUG >= 1) draw_map(map, from_x, from_y, collected)
 
     if (length(collected) == length(KEYS)) {
-        print "=========="
-        print "Found all keys in", steps, "steps!"
-        print "=========="
+        if (DEBUG) {
+            print "Found all keys in", steps, "steps!"
+        }
         results[length(results)] = steps
         return
     }
@@ -246,12 +246,18 @@ function collect_keys(map, from_x, from_y, pairs, paths, collected, steps, resul
         }
         if (!can_unlock) continue
 
-        printf("Jumping from (%d,%d) [%c] to (%d,%d) [%c] with %d steps (has %d keys)\n",
-               from_x, from_y, map[from_x "," from_y], to_x, to_y, map[to_x "," to_y], to_steps, length(collected))
+        if (DEBUG >= 2) {
+            printf("Jumping from (%d,%d) [%c] to (%d,%d) [%c] with %d steps (has %d keys)\n",
+                   from_x, from_y, map[from_x "," from_y], to_x, to_y, map[to_x "," to_y], to_steps, length(collected))
+        }
 
         # modify the current state before another recursion
         for (i = 0; i < ncollected; i++) {
-            collected[paths[n, "collected", i]]
+            symbol = paths[n, "collected", i]
+            if (!(symbol in collected)) {
+                collected[symbol]
+                recent[symbol]
+            }
         }
         symbol = map[from_x "," from_y]
         map[from_x "," from_y] = EMPTY
@@ -259,10 +265,9 @@ function collect_keys(map, from_x, from_y, pairs, paths, collected, steps, resul
         collect_keys(map, to_x, to_y, pairs, paths, collected, to_steps, results)
 
         # restore the state prior to the recursion
-        for (i = 0; i < ncollected; i++) {
-            delete collected[paths[n, "collected", i]]
-        }
         map[from_x "," from_y] = symbol
+        for (i in recent) delete collected[i]
+        delete recent
     }
 }
 
@@ -286,6 +291,7 @@ END {
  
      find_symbol(map, "@", start)
      collect_keys(map, start["x"], start["y"], pairs, paths, collected, 0, results)
-     print "Part 1:"
-     for (i in results) print results[i]
+     min = "INF"
+     for (i in results) if (results[i] < min) min = results[i]
+     print "Part 1:", min
 }
